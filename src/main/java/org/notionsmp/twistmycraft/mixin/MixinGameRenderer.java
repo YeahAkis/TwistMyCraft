@@ -4,7 +4,10 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.util.Identifier;
+import org.notionsmp.twistmycraft.challenge.ChallengeType;
 import org.notionsmp.twistmycraft.client.ClientChallengeState;
+import org.notionsmp.twistmycraft.mixin.invoker.GameRendererInvoker;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -35,5 +38,22 @@ public class MixinGameRenderer {
             int height = this.client.getWindow().getFramebufferHeight();
             RenderSystem.viewport(0, 0, width*2, height);
         }
+    }
+
+    @Inject(
+            method = "render(FJZ)V",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/client/gl/ShaderEffect;render(F)V",
+                    shift = At.Shift.AFTER
+            )
+    )
+    private void fixMC194675(float tickDelta, long startTime, boolean tick, CallbackInfo ci) {
+        RenderSystem.enableTexture();
+    }
+
+    @Inject(method = "toggleShadersEnabled", at = @At("HEAD"), cancellable = true)
+    private void disableF4(CallbackInfo ci) {
+        ci.cancel();
     }
 }

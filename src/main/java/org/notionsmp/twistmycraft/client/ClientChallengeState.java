@@ -6,14 +6,12 @@ import net.minecraft.client.options.KeyBinding;
 import net.minecraft.client.resource.language.LanguageDefinition;
 import net.minecraft.client.resource.language.LanguageManager;
 import net.minecraft.client.util.InputUtil;
+import net.minecraft.util.Identifier;
 import org.notionsmp.twistmycraft.challenge.ChallengeType;
 import org.notionsmp.twistmycraft.mixin.accessor.KeyBindingAccessor;
+import org.notionsmp.twistmycraft.mixin.invoker.GameRendererInvoker;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Random;
+import java.util.*;
 
 public class ClientChallengeState {
     public static ChallengeType active;
@@ -30,6 +28,12 @@ public class ClientChallengeState {
     public static boolean invertedWorld;
     public static boolean halfScreen;
     public static boolean stretched;
+
+    private static final Set<ChallengeType> SHADER_CHALLENGES = Set.of(
+            ChallengeType.RED_SCREEN,
+            ChallengeType.DESATURATE,
+            ChallengeType.INVERT_COLOR
+    );
 
     public static int disabledKey = -1;
     public static final List<Integer> disabledKeys = new ArrayList<>();
@@ -52,6 +56,18 @@ public class ClientChallengeState {
         if (type == ChallengeType.INVERTED_MOUSE) {
             oldInvertMouse = o.invertYMouse;
             o.invertYMouse = true;
+        }
+
+        if (type == ChallengeType.RED_SCREEN) {
+            applyShader(new Identifier("minecraft", "shaders/post/red.json"));
+        }
+
+        if (type == ChallengeType.DESATURATE) {
+            applyShader(new Identifier("minecraft", "shaders/post/desaturate.json"));
+        }
+
+        if (type == ChallengeType.INVERT_COLOR) {
+            applyShader(new Identifier("minecraft", "shaders/post/invert.json"));
         }
 
         if (type == ChallengeType.NO_JUMP) noJump = true;
@@ -101,6 +117,10 @@ public class ClientChallengeState {
             mc.reloadResources();
         }
 
+        if (SHADER_CHALLENGES.contains(active)) {
+            mc.gameRenderer.disableShader();
+        }
+
         if (active == ChallengeType.INVERTED_KEYS) {
             if (!oldKeybinds.isEmpty()) {
                 o.keyForward.setBoundKey(oldKeybinds.get("key.forward"));
@@ -119,6 +139,16 @@ public class ClientChallengeState {
         disabledKeys.clear();
         oldKeybinds.clear();
         active = null;
+    }
+
+    private static void applyShader(Identifier shaderId) {
+        MinecraftClient.getInstance().execute(() -> {
+            try {
+                ((GameRendererInvoker) MinecraftClient.getInstance().gameRenderer).invokeLoadShader(shaderId);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        });
     }
 
     public static void resetAll() {

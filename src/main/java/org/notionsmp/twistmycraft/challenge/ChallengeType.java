@@ -10,10 +10,14 @@ public enum ChallengeType {
     UPSIDE_DOWN("Upside Down"),
     RANDOM_LANGUAGE("Random Language"),
     ANGRY_BEES("Angry Bees"),
+    ANGRY_WOLVES("Angry Wolves"),
     FOUR_HEARTS("Max Health 4 Hearts"),
     RANDOM_DROPS("Random Drops"),
     HALF_SCREEN("Half Screen"),
     STRETCHED("Stretched"),
+    RED_SCREEN("Hope you like red!"),
+    DESATURATE("Ewww where's the color"),
+    INVERT_COLOR("Inverted Colors"),
     INVERTED_WORLD("Inverted World");
 
     private static final ChallengeType[] VALUES = values();

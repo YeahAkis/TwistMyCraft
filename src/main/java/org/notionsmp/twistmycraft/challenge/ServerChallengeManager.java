@@ -8,7 +8,11 @@ import net.fabricmc.fabric.api.network.ServerSidePacketRegistry;
 import net.fabricmc.fabric.api.command.v1.CommandRegistrationCallback;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.mob.Angerable;
+import net.minecraft.entity.mob.HostileEntity;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.passive.BeeEntity;
+import net.minecraft.entity.passive.WolfEntity;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.CommandManager;
@@ -161,25 +165,34 @@ public class ServerChallengeManager {
     }
 
     private static void applyServer(ServerPlayerEntity player, ChallengeType type) {
-        if (type == ChallengeType.ANGRY_BEES) {
-            BlockPos pos = player.getBlockPos();
-            World world = player.world;
-
-            for (int i = 0; i < 50; i++) {
-                BeeEntity bee = EntityType.BEE.create(world);
-                bee.refreshPositionAndAngles(pos, 0, 0);
-
-                bee.setAngryAt(player.getUuid());
-                bee.setAngerTime(Integer.MAX_VALUE);
-                bee.setTarget(player);
-
-                world.spawnEntity(bee);
+        switch (type) {
+            case ANGRY_BEES -> spawnHostileEntities(player, EntityType.BEE, 25);
+            case ANGRY_WOLVES -> spawnHostileEntities(player, EntityType.WOLF, 10);
+            case FOUR_HEARTS -> {
+                player.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(8.0);
+                player.setHealth(8.0F);
             }
         }
+    }
 
-        if (type == ChallengeType.FOUR_HEARTS) {
-            player.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(8.0);
-            player.setHealth(8.0F);
+    private static <T extends MobEntity> void spawnHostileEntities(ServerPlayerEntity player, EntityType<T> entityType, int count) {
+        BlockPos pos = player.getBlockPos();
+        World world = player.world;
+
+        for (int i = 0; i < count; i++) {
+            T entity = entityType.create(world);
+            entity.refreshPositionAndAngles(pos, 0, 0);
+
+            if (entity instanceof Angerable angerable) {
+                angerable.setAngryAt(player.getUuid());
+                angerable.setAngerTime(Integer.MAX_VALUE);
+            }
+
+            if (entity instanceof HostileEntity hostile) {
+                hostile.setTarget(player);
+            }
+
+            world.spawnEntity(entity);
         }
     }
 
