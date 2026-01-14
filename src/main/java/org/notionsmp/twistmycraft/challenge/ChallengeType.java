@@ -18,6 +18,7 @@ public enum ChallengeType {
     RED_SCREEN("Hope you like red!"),
     DESATURATE("Ewww where's the color"),
     INVERT_COLOR("Inverted Colors"),
+    MIDAS_TOUCH("Midas Touch"),
     INVERTED_WORLD("Inverted World");
 
     private static final ChallengeType[] VALUES = values();

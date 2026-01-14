@@ -172,6 +172,7 @@ public class ServerChallengeManager {
                 player.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(8.0);
                 player.setHealth(8.0F);
             }
+            case MIDAS_TOUCH -> MidasTouchManager.applyMidasTouch(player);
         }
     }
 
