@@ -12,6 +12,9 @@
   "entrypoints": {
     "main": [
       "org.notionsmp.twistmycraft.TwistMyCraft"
+    ],
+    "client": [
+      "org.notionsmp.twistmycraft.client.TwistMyCraftClient"
     ]
   },
   "mixins": [

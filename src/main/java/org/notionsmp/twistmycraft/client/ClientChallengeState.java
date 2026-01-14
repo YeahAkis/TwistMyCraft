@@ -1,0 +1,129 @@
+package org.notionsmp.twistmycraft.client;
+
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.options.GameOptions;
+import net.minecraft.client.options.KeyBinding;
+import net.minecraft.client.resource.language.LanguageDefinition;
+import net.minecraft.client.resource.language.LanguageManager;
+import net.minecraft.client.util.InputUtil;
+import org.notionsmp.twistmycraft.challenge.ChallengeType;
+import org.notionsmp.twistmycraft.mixin.accessor.KeyBindingAccessor;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+
+public class ClientChallengeState {
+    public static ChallengeType active;
+    public static int barTicks;
+    public static int barMax;
+
+    public static double oldFov;
+    public static boolean oldInvertMouse;
+    public static LanguageDefinition oldLanguage;
+    public static Map<String, InputUtil.Key> oldKeybinds = new HashMap<>();
+
+    public static boolean noJump;
+    public static boolean invertedKeys;
+    public static boolean invertedWorld;
+    public static boolean halfScreen;
+    public static boolean stretched;
+
+    public static int disabledKey = -1;
+    public static final List<Integer> disabledKeys = new ArrayList<>();
+
+    public static void start(ChallengeType type) {
+        active = type;
+        MinecraftClient mc = MinecraftClient.getInstance();
+        GameOptions o = mc.options;
+
+        if (type == ChallengeType.QUAKE_FOV) {
+            oldFov = o.fov;
+            o.fov = 140;
+        }
+
+        if (type == ChallengeType.UPSIDE_DOWN) {
+            oldFov = o.fov;
+            o.fov = -oldFov;
+        }
+
+        if (type == ChallengeType.INVERTED_MOUSE) {
+            oldInvertMouse = o.invertYMouse;
+            o.invertYMouse = true;
+        }
+
+        if (type == ChallengeType.NO_JUMP) noJump = true;
+        if (type == ChallengeType.INVERTED_WORLD) invertedWorld = true;
+        if (type == ChallengeType.HALF_SCREEN) halfScreen = true;
+        if (type == ChallengeType.STRETCHED) stretched = true;
+
+        if (type == ChallengeType.INVERTED_KEYS) {
+            invertedKeys = true;
+            oldKeybinds.clear();
+
+            oldKeybinds.put("key.forward", ((KeyBindingAccessor)o.keyForward).getBoundKey());
+            oldKeybinds.put("key.back", ((KeyBindingAccessor)o.keyBack).getBoundKey());
+            oldKeybinds.put("key.left", ((KeyBindingAccessor)o.keyLeft).getBoundKey());
+            oldKeybinds.put("key.right", ((KeyBindingAccessor)o.keyRight).getBoundKey());
+
+            o.keyForward.setBoundKey(oldKeybinds.get("key.back"));
+            o.keyBack.setBoundKey(oldKeybinds.get("key.forward"));
+            o.keyLeft.setBoundKey(oldKeybinds.get("key.right"));
+            o.keyRight.setBoundKey(oldKeybinds.get("key.left"));
+
+            o.keyForward.setPressed(false);
+            o.keyBack.setPressed(false);
+            o.keyLeft.setPressed(false);
+            o.keyRight.setPressed(false);
+
+            KeyBinding.updateKeysByCode();
+        }
+
+        if (type == ChallengeType.RANDOM_LANGUAGE) {
+            LanguageManager lm = mc.getLanguageManager();
+            oldLanguage = lm.getLanguage();
+            List<LanguageDefinition> list = new ArrayList<>(lm.getAllLanguages());
+            lm.setLanguage(list.get(new Random().nextInt(list.size())));
+            mc.reloadResources();
+        }
+    }
+
+    public static void end() {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        GameOptions o = mc.options;
+
+        if (active == ChallengeType.QUAKE_FOV || active == ChallengeType.UPSIDE_DOWN) o.fov = oldFov;
+        if (active == ChallengeType.INVERTED_MOUSE) o.invertYMouse = oldInvertMouse;
+        if (active == ChallengeType.RANDOM_LANGUAGE && oldLanguage != null) {
+            mc.getLanguageManager().setLanguage(oldLanguage);
+            mc.reloadResources();
+        }
+
+        if (active == ChallengeType.INVERTED_KEYS) {
+            if (!oldKeybinds.isEmpty()) {
+                o.keyForward.setBoundKey(oldKeybinds.get("key.forward"));
+                o.keyBack.setBoundKey(oldKeybinds.get("key.back"));
+                o.keyLeft.setBoundKey(oldKeybinds.get("key.left"));
+                o.keyRight.setBoundKey(oldKeybinds.get("key.right"));
+                KeyBinding.updateKeysByCode();
+            }
+        }
+
+        noJump = false;
+        invertedKeys = false;
+        invertedWorld = false;
+        halfScreen = false;
+        stretched = false;
+        disabledKeys.clear();
+        oldKeybinds.clear();
+        active = null;
+    }
+
+    public static void resetAll() {
+        end();
+        barTicks = 0;
+        barMax = 0;
+    }
+}

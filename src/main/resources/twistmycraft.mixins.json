@@ -4,9 +4,20 @@
   "package": "org.notionsmp.twistmycraft.mixin",
   "compatibilityLevel": "JAVA_8",
   "mixins": [
+    "MixinLootTable"
   ],
   "client": [
-    "MixinClientPlayNetworkHandler"
+    "KeyboardInputMixin",
+    "MixinClientPlayerEntity",
+    "MixinClientPlayNetworkHandler",
+    "MixinGameOptions",
+    "MixinGameRenderer",
+    "MixinInGameHud",
+    "MixinKeyBinding",
+    "MixinKeyboard",
+    "MixinOptionsScreen",
+    "accessor.KeyBindingAccessor",
+    "accessor.ScreenAccessor"
   ],
   "injectors": {
     "defaultRequire": 1
