@@ -16,11 +16,9 @@
     "MixinKeyBinding",
     "MixinKeyboard",
     "MixinOptionsScreen",
-    "MixinSpriteAtlasTexture",
     "accessor.KeyBindingAccessor",
     "accessor.ScreenAccessor",
     "invoker.GameRendererInvoker",
-    "invoker.SpriteInvoker"
   ],
   "injectors": {
     "defaultRequire": 1
