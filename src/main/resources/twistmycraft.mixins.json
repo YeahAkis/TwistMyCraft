@@ -18,7 +18,8 @@
     "MixinOptionsScreen",
     "accessor.KeyBindingAccessor",
     "accessor.ScreenAccessor",
-    "invoker.GameRendererInvoker"
+    "invoker.GameRendererInvoker",
+    "invoker.ScreenInvoker"
   ],
   "injectors": {
     "defaultRequire": 1

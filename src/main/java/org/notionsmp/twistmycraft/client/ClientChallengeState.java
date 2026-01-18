@@ -26,13 +26,15 @@ public class ClientChallengeState {
     public static boolean noJump;
     public static boolean invertedKeys;
     public static boolean invertedWorld;
-    public static boolean halfScreen;
+    public static boolean offCenter;
     public static boolean stretched;
 
     private static final Set<ChallengeType> SHADER_CHALLENGES = Set.of(
             ChallengeType.RED_SCREEN,
             ChallengeType.DESATURATE,
-            ChallengeType.INVERT_COLOR
+            ChallengeType.INVERT_COLOR,
+            ChallengeType.OVERSATURATE,
+            ChallengeType.MOSAIC
     );
 
     public static int disabledKey = -1;
@@ -58,21 +60,9 @@ public class ClientChallengeState {
             o.invertYMouse = true;
         }
 
-        if (type == ChallengeType.RED_SCREEN) {
-            applyShader(new Identifier("minecraft", "shaders/post/red.json"));
-        }
-
-        if (type == ChallengeType.DESATURATE) {
-            applyShader(new Identifier("minecraft", "shaders/post/desaturate.json"));
-        }
-
-        if (type == ChallengeType.INVERT_COLOR) {
-            applyShader(new Identifier("minecraft", "shaders/post/invert.json"));
-        }
-
         if (type == ChallengeType.NO_JUMP) noJump = true;
         if (type == ChallengeType.INVERTED_WORLD) invertedWorld = true;
-        if (type == ChallengeType.HALF_SCREEN) halfScreen = true;
+        if (type == ChallengeType.OFF_CENTER) offCenter = true;
         if (type == ChallengeType.STRETCHED) stretched = true;
 
         if (type == ChallengeType.INVERTED_KEYS) {
@@ -134,11 +124,30 @@ public class ClientChallengeState {
         noJump = false;
         invertedKeys = false;
         invertedWorld = false;
-        halfScreen = false;
+        offCenter = false;
         stretched = false;
         disabledKeys.clear();
         oldKeybinds.clear();
         active = null;
+    }
+
+    private static Identifier getShaderId(ChallengeType type) {
+        return switch (type) {
+            case RED_SCREEN -> new Identifier("twistmycraft", "shaders/post/red.json");
+            case DESATURATE -> new Identifier("twistmycraft", "shaders/post/desaturate.json");
+            case INVERT_COLOR -> new Identifier("minecraft", "shaders/post/invert.json");
+            case OVERSATURATE -> new Identifier("twistmycraft", "shaders/post/oversaturate.json");
+            case MOSAIC -> new Identifier("twistmycraft", "shaders/post/mosaic.json");
+            default -> null;
+        };
+    }
+
+    public static void tick(MinecraftClient client) {
+        if (active == null) return;
+
+        if (SHADER_CHALLENGES.contains(active)) {
+            applyShader(getShaderId(active));
+        }
     }
 
     private static void applyShader(Identifier shaderId) {

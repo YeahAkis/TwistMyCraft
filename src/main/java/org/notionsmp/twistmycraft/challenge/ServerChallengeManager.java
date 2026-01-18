@@ -7,32 +7,45 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.network.ServerSidePacketRegistry;
 import net.fabricmc.fabric.api.command.v1.CommandRegistrationCallback;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.Angerable;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.mob.PiglinEntity;
 import net.minecraft.entity.passive.BeeEntity;
+import net.minecraft.entity.passive.GolemEntity;
 import net.minecraft.entity.passive.WolfEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.loot.LootTable;
+import net.minecraft.loot.LootTables;
+import net.minecraft.loot.context.LootContext;
+import net.minecraft.loot.context.LootContextParameters;
+import net.minecraft.loot.context.LootContextTypes;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.LiteralText;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import org.apache.logging.log4j.core.jmx.Server;
 import org.notionsmp.twistmycraft.TwistMyCraft;
 import org.notionsmp.twistmycraft.network.ModPackets;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Random;
+import java.util.*;
 
 public class ServerChallengeManager {
     private static final Random RANDOM = new Random();
     private static final Map<MinecraftServer, TimerState> SERVER_TIMERS = new HashMap<>();
     private static ChallengeType active;
     private static ChallengeType last;
+    private static UUID slowUUID = UUID.fromString("f35991f1-dc56-445f-97ab-1bce60d74faa");
 
     public static final Map<String, String> playerKeybinds = new HashMap<>();
 
@@ -168,13 +181,38 @@ public class ServerChallengeManager {
         switch (type) {
             case ANGRY_BEES -> spawnHostileEntities(player, EntityType.BEE, 25);
             case ANGRY_WOLVES -> spawnHostileEntities(player, EntityType.WOLF, 10);
+            case GOLEMS -> spawnHostileEntities(player, EntityType.IRON_GOLEM, 2);
             case FOUR_HEARTS -> {
                 player.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(8.0);
                 player.setHealth(8.0F);
             }
+            case BARTER -> barter(player, 5);
+            case SLOW -> player.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED).addTemporaryModifier(new EntityAttributeModifier(slowUUID, "slow", -0.08, EntityAttributeModifier.Operation.ADDITION));
             case MIDAS_TOUCH -> MidasTouchManager.applyMidasTouch(player);
         }
     }
+
+    private static void barter(ServerPlayerEntity player, int amount) {
+        ServerWorld world = player.getServerWorld();
+        LootTable lootTable = world.getServer()
+                .getLootManager()
+                .getTable(LootTables.PIGLIN_BARTERING_GAMEPLAY);
+
+        for (int i = 0; i < amount; i++) {
+            List<ItemStack> loot = lootTable.generateLoot(
+                    new LootContext.Builder(world)
+                            .parameter(LootContextParameters.THIS_ENTITY, player)
+                            .random(world.random)
+                            .build(LootContextTypes.BARTER)
+            );
+
+            for (ItemStack stack : loot) {
+                player.dropItem(stack, true, false);
+            }
+        }
+    }
+
+
 
     private static <T extends MobEntity> void spawnHostileEntities(ServerPlayerEntity player, EntityType<T> entityType, int count) {
         BlockPos pos = player.getBlockPos();
@@ -200,6 +238,9 @@ public class ServerChallengeManager {
     private static void revertServer(ServerPlayerEntity player, ChallengeType type) {
         if (type == ChallengeType.FOUR_HEARTS) {
             player.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(20.0);
+        }
+        if (type == ChallengeType.SLOW) {
+            player.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED).removeModifier(slowUUID);
         }
     }
 }

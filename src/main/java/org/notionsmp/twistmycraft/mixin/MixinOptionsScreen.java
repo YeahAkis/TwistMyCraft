@@ -6,10 +6,13 @@ import net.minecraft.client.gui.widget.AbstractButtonWidget;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.SliderWidget;
 import net.minecraft.client.resource.language.LanguageDefinition;
+import net.minecraft.text.LiteralText;
 import net.minecraft.text.TranslatableText;
 import org.notionsmp.twistmycraft.challenge.ChallengeType;
 import org.notionsmp.twistmycraft.client.ClientChallengeState;
+import org.notionsmp.twistmycraft.client.StreamerOptionsScreen;
 import org.notionsmp.twistmycraft.mixin.accessor.ScreenAccessor;
+import org.notionsmp.twistmycraft.mixin.invoker.ScreenInvoker;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -20,6 +23,19 @@ public class MixinOptionsScreen {
 
     @Inject(method = "init()V", at = @At("RETURN"))
     private void disableButtons(CallbackInfo ci) {
+        OptionsScreen self = (OptionsScreen)(Object)this;
+        ((ScreenInvoker) self).invokeAddButton(
+                new ButtonWidget(
+                        0,
+                        0,
+                        100,
+                        20,
+                        new LiteralText("Streamer"),
+                        b -> ((ScreenAccessor) self)
+                                .getClient()
+                                .openScreen(new StreamerOptionsScreen(self))
+                )
+        );
         if (ClientChallengeState.active == null) return;
 
         ScreenAccessor accessor = (ScreenAccessor)(Object)this;

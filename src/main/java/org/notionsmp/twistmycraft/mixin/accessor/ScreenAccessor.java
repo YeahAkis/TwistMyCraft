@@ -1,5 +1,6 @@
 package org.notionsmp.twistmycraft.mixin.accessor;
 
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.AbstractButtonWidget;
 import org.spongepowered.asm.mixin.Mixin;
@@ -11,4 +12,6 @@ import java.util.List;
 public interface ScreenAccessor {
     @Accessor("buttons")
     List<AbstractButtonWidget> getButtons();
+    @Accessor("client")
+    MinecraftClient getClient();
 }

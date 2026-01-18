@@ -24,19 +24,11 @@ public class MixinGameRenderer {
         if (ClientChallengeState.invertedWorld) {
             matrices.scale(1, -1, 1);
         }
-    }
-
-    @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/GameRenderer;renderWorld(FJLnet/minecraft/client/util/math/MatrixStack;)V"))
-    private void drawDuplicate(float tickDelta, long limitTime, boolean renderLevel, CallbackInfo ci) {
-        if (ClientChallengeState.halfScreen) {
-            int width = this.client.getWindow().getFramebufferWidth();
-            int height = this.client.getWindow().getFramebufferHeight();
-            RenderSystem.viewport(width / 2, 0, width, height);
-        }
         if (ClientChallengeState.stretched) {
-            int width = this.client.getWindow().getFramebufferWidth();
-            int height = this.client.getWindow().getFramebufferHeight();
-            RenderSystem.viewport(0, 0, width*2, height);
+            matrices.scale(2.0f, 1.0f, 1.0f);
+        }
+        if (ClientChallengeState.offCenter) {
+            matrices.translate(-1, 0, 0);
         }
     }
 

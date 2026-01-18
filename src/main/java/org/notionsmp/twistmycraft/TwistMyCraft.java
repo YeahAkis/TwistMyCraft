@@ -5,6 +5,9 @@ import net.fabricmc.fabric.api.gamerule.v1.GameRuleFactory;
 import net.fabricmc.fabric.api.gamerule.v1.GameRuleRegistry;
 import net.minecraft.world.GameRules;
 import org.notionsmp.twistmycraft.challenge.ServerChallengeManager;
+import org.notionsmp.twistmycraft.config.StreamerClientConfig;
+import org.notionsmp.twistmycraft.config.StreamerServerConfig;
+import org.notionsmp.twistmycraft.stream.StreamerManager;
 
 public class TwistMyCraft implements ModInitializer {
     public static final GameRules.Key<GameRules.IntRule> CHALLENGE_INTERVAL =
@@ -12,6 +15,10 @@ public class TwistMyCraft implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        StreamerClientConfig.load();
+        StreamerServerConfig.load();
+
         ServerChallengeManager.init();
+        StreamerManager.init();
     }
 }

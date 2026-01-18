@@ -11,14 +11,19 @@ public enum ChallengeType {
     RANDOM_LANGUAGE("Random Language"),
     ANGRY_BEES("Angry Bees"),
     ANGRY_WOLVES("Angry Wolves"),
+    GOLEMS("Here, have some iron"),
     FOUR_HEARTS("Max Health 4 Hearts"),
     RANDOM_DROPS("Random Drops"),
-    HALF_SCREEN("Half Screen"),
+    OFF_CENTER("Off Centered"),
     STRETCHED("Stretched"),
     RED_SCREEN("Hope you like red!"),
     DESATURATE("Ewww where's the color"),
     INVERT_COLOR("Inverted Colors"),
     MIDAS_TOUCH("Midas Touch"),
+    OVERSATURATE("My eyes are bleeding"),
+    MOSAIC("Low resolution"),
+    SLOW("Somebody say \"speed\"run?"),
+    BARTER("Let's barter!"),
     INVERTED_WORLD("Inverted World");
 
     private static final ChallengeType[] VALUES = values();
