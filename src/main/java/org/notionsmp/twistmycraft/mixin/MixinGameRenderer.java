@@ -21,9 +21,6 @@ public class MixinGameRenderer {
 
     @Inject(method = "renderWorld", at = @At("HEAD"))
     private void flip(float tickDelta, long limitTime, MatrixStack matrices, CallbackInfo ci) {
-        if (ClientChallengeState.invertedWorld) {
-            matrices.scale(1, -1, 1);
-        }
         if (ClientChallengeState.stretched) {
             matrices.scale(2.0f, 1.0f, 1.0f);
         }

@@ -19,7 +19,7 @@ public class MixinKeyBinding {
         if (ClientChallengeState.active != null) {
             KeyBinding self = (KeyBinding)(Object)this;
 
-            if (ClientChallengeState.active == ChallengeType.INVERTED_KEYS) {
+            if (ClientChallengeState.active == ChallengeType.INVERTED_KEYS || ClientChallengeState.active == ChallengeType.MEGA_INVERT) {
                 String translationKey = self.getTranslationKey();
                 if (translationKey.equals("key.forward") || translationKey.equals("key.back") ||
                         translationKey.equals("key.left") || translationKey.equals("key.right")) {

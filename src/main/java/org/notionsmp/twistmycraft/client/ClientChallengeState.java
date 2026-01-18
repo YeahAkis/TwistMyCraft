@@ -25,7 +25,6 @@ public class ClientChallengeState {
 
     public static boolean noJump;
     public static boolean invertedKeys;
-    public static boolean invertedWorld;
     public static boolean offCenter;
     public static boolean stretched;
 
@@ -55,37 +54,16 @@ public class ClientChallengeState {
             o.fov = -oldFov;
         }
 
-        if (type == ChallengeType.INVERTED_MOUSE) {
+        if (type == ChallengeType.INVERTED_MOUSE || type == ChallengeType.MEGA_INVERT) {
             oldInvertMouse = o.invertYMouse;
             o.invertYMouse = true;
         }
 
         if (type == ChallengeType.NO_JUMP) noJump = true;
-        if (type == ChallengeType.INVERTED_WORLD) invertedWorld = true;
         if (type == ChallengeType.OFF_CENTER) offCenter = true;
         if (type == ChallengeType.STRETCHED) stretched = true;
 
-        if (type == ChallengeType.INVERTED_KEYS) {
-            invertedKeys = true;
-            oldKeybinds.clear();
-
-            oldKeybinds.put("key.forward", ((KeyBindingAccessor)o.keyForward).getBoundKey());
-            oldKeybinds.put("key.back", ((KeyBindingAccessor)o.keyBack).getBoundKey());
-            oldKeybinds.put("key.left", ((KeyBindingAccessor)o.keyLeft).getBoundKey());
-            oldKeybinds.put("key.right", ((KeyBindingAccessor)o.keyRight).getBoundKey());
-
-            o.keyForward.setBoundKey(oldKeybinds.get("key.back"));
-            o.keyBack.setBoundKey(oldKeybinds.get("key.forward"));
-            o.keyLeft.setBoundKey(oldKeybinds.get("key.right"));
-            o.keyRight.setBoundKey(oldKeybinds.get("key.left"));
-
-            o.keyForward.setPressed(false);
-            o.keyBack.setPressed(false);
-            o.keyLeft.setPressed(false);
-            o.keyRight.setPressed(false);
-
-            KeyBinding.updateKeysByCode();
-        }
+        if (type == ChallengeType.INVERTED_KEYS || type == ChallengeType.MEGA_INVERT) invertedKeys = true;
 
         if (type == ChallengeType.RANDOM_LANGUAGE) {
             LanguageManager lm = mc.getLanguageManager();
@@ -101,7 +79,7 @@ public class ClientChallengeState {
         GameOptions o = mc.options;
 
         if (active == ChallengeType.QUAKE_FOV || active == ChallengeType.UPSIDE_DOWN) o.fov = oldFov;
-        if (active == ChallengeType.INVERTED_MOUSE) o.invertYMouse = oldInvertMouse;
+        if (active == ChallengeType.INVERTED_MOUSE || active == ChallengeType.MEGA_INVERT) o.invertYMouse = oldInvertMouse;
         if (active == ChallengeType.RANDOM_LANGUAGE && oldLanguage != null) {
             mc.getLanguageManager().setLanguage(oldLanguage);
             mc.reloadResources();
@@ -111,19 +89,8 @@ public class ClientChallengeState {
             mc.gameRenderer.disableShader();
         }
 
-        if (active == ChallengeType.INVERTED_KEYS) {
-            if (!oldKeybinds.isEmpty()) {
-                o.keyForward.setBoundKey(oldKeybinds.get("key.forward"));
-                o.keyBack.setBoundKey(oldKeybinds.get("key.back"));
-                o.keyLeft.setBoundKey(oldKeybinds.get("key.left"));
-                o.keyRight.setBoundKey(oldKeybinds.get("key.right"));
-                KeyBinding.updateKeysByCode();
-            }
-        }
-
         noJump = false;
         invertedKeys = false;
-        invertedWorld = false;
         offCenter = false;
         stretched = false;
         disabledKeys.clear();

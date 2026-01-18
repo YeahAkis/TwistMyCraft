@@ -24,7 +24,7 @@ public enum ChallengeType {
     MOSAIC("Low resolution"),
     SLOW("Somebody say \"speed\"run?"),
     BARTER("Let's barter!"),
-    INVERTED_WORLD("Inverted World");
+    MEGA_INVERT("Why don't we invert everything");
 
     private static final ChallengeType[] VALUES = values();
     private final String displayName;

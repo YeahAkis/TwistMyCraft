@@ -2,6 +2,8 @@ package org.notionsmp.twistmycraft.mixin;
 
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.options.KeyBinding;
+import net.minecraft.client.util.InputUtil;
+import org.notionsmp.twistmycraft.challenge.ChallengeType;
 import org.notionsmp.twistmycraft.client.ClientChallengeState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -18,9 +20,9 @@ public class MixinGameOptions {
     @Shadow public boolean invertYMouse;
 
     @Inject(method = "setKeyCode", at = @At("HEAD"), cancellable = true)
-    private void preventKeyRebinding(KeyBinding key, net.minecraft.client.util.InputUtil.Key code, CallbackInfo ci) {
+    private void preventKeyRebinding(KeyBinding key, InputUtil.Key code, CallbackInfo ci) {
         if (ClientChallengeState.active != null) {
-            if (ClientChallengeState.active == org.notionsmp.twistmycraft.challenge.ChallengeType.INVERTED_KEYS) {
+            if (ClientChallengeState.active == ChallengeType.INVERTED_KEYS || ClientChallengeState.active == ChallengeType.MEGA_INVERT) {
                 if (key == keyForward || key == keyBack || key == keyLeft || key == keyRight) {
                     ci.cancel();
                 }
@@ -34,7 +36,7 @@ public class MixinGameOptions {
             boolean wasInverted = this.invertYMouse;
             this.invertYMouse = ClientChallengeState.oldInvertMouse;
 
-            if (ClientChallengeState.active == org.notionsmp.twistmycraft.challenge.ChallengeType.INVERTED_KEYS && !ClientChallengeState.oldKeybinds.isEmpty()) {
+            if ((ClientChallengeState.active == ChallengeType.INVERTED_KEYS || ClientChallengeState.active == ChallengeType.MEGA_INVERT) && !ClientChallengeState.oldKeybinds.isEmpty()) {
                 keyForward.setBoundKey(ClientChallengeState.oldKeybinds.get("key.forward"));
                 keyBack.setBoundKey(ClientChallengeState.oldKeybinds.get("key.back"));
                 keyLeft.setBoundKey(ClientChallengeState.oldKeybinds.get("key.left"));
@@ -47,7 +49,7 @@ public class MixinGameOptions {
 
     @Inject(method = "load", at = @At("TAIL"))
     private void reloadAfterLoad(CallbackInfo ci) {
-        if (ClientChallengeState.active != null && ClientChallengeState.active == org.notionsmp.twistmycraft.challenge.ChallengeType.INVERTED_MOUSE) {
+        if (ClientChallengeState.active == ChallengeType.INVERTED_MOUSE || ClientChallengeState.active == ChallengeType.MEGA_INVERT) {
             this.invertYMouse = true;
         }
     }
