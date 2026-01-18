@@ -1,7 +1,6 @@
 package org.notionsmp.twistmycraft.stream;
 
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.TntEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.CreeperEntity;
 import net.minecraft.item.ItemStack;

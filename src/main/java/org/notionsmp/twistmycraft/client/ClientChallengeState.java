@@ -2,13 +2,11 @@ package org.notionsmp.twistmycraft.client;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.options.GameOptions;
-import net.minecraft.client.options.KeyBinding;
 import net.minecraft.client.resource.language.LanguageDefinition;
 import net.minecraft.client.resource.language.LanguageManager;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.util.Identifier;
 import org.notionsmp.twistmycraft.challenge.ChallengeType;
-import org.notionsmp.twistmycraft.mixin.accessor.KeyBindingAccessor;
 import org.notionsmp.twistmycraft.mixin.invoker.GameRendererInvoker;
 
 import java.util.*;

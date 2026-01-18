@@ -1,11 +1,9 @@
 package org.notionsmp.twistmycraft.mixin;
 
-import net.minecraft.client.gui.screen.options.LanguageOptionsScreen;
 import net.minecraft.client.gui.screen.options.OptionsScreen;
 import net.minecraft.client.gui.widget.AbstractButtonWidget;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.SliderWidget;
-import net.minecraft.client.resource.language.LanguageDefinition;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.TranslatableText;
 import org.notionsmp.twistmycraft.challenge.ChallengeType;
