@@ -11,6 +11,8 @@ import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.Angerable;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.mob.MobEntity;
@@ -182,6 +184,8 @@ public class ServerChallengeManager {
             case ANGRY_BEES -> spawnHostileEntities(player, EntityType.BEE, 25);
             case ANGRY_WOLVES -> spawnHostileEntities(player, EntityType.WOLF, 10);
             case GOLEMS -> spawnHostileEntities(player, EntityType.IRON_GOLEM, 2);
+            case CHICKEN_JOCKEY -> spawnJockey(player, EntityType.CHICKEN, EntityType.ZOMBIE, 1, true);
+            case SPIDER_JOCKEY -> spawnJockey(player, EntityType.SPIDER, EntityType.SKELETON, 1, false);
             case FOUR_HEARTS -> {
                 player.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(8.0);
                 player.setHealth(8.0F);
@@ -232,6 +236,62 @@ public class ServerChallengeManager {
             }
 
             world.spawnEntity(entity);
+        }
+    }
+
+    private static <T extends MobEntity, P extends MobEntity> void spawnJockey(
+            ServerPlayerEntity player,
+            EntityType<T> entityType,
+            EntityType<P> passengerType,
+            int amount,
+            boolean baby
+    ) {
+        BlockPos pos = player.getBlockPos();
+        World world = player.world;
+
+        for (int i = 0; i < amount; i++) {
+            T mount = entityType.create(world);
+            mount.refreshPositionAndAngles(pos, 0, 0);
+
+            P passenger = passengerType.create(world);
+            passenger.refreshPositionAndAngles(pos, 0, 0);
+
+            if (mount instanceof Angerable angerableMount) {
+                angerableMount.setAngryAt(player.getUuid());
+                angerableMount.setAngerTime(Integer.MAX_VALUE);
+            }
+
+            if (passenger instanceof Angerable angerablePassenger) {
+                angerablePassenger.setAngryAt(player.getUuid());
+                angerablePassenger.setAngerTime(Integer.MAX_VALUE);
+            }
+
+            if (mount instanceof HostileEntity hostileMount) {
+                hostileMount.setTarget(player);
+            }
+
+            if (passenger instanceof HostileEntity hostilePassenger) {
+                hostilePassenger.setTarget(player);
+            }
+
+            if (baby) passenger.setBaby(true);
+
+            StatusEffectInstance fireResistance = new StatusEffectInstance(
+                    StatusEffects.FIRE_RESISTANCE,
+                    Integer.MAX_VALUE,
+                    0,
+                    false,
+                    false,
+                    false
+            );
+
+            mount.addStatusEffect(fireResistance);
+            passenger.addStatusEffect(fireResistance);
+
+            world.spawnEntity(mount);
+            world.spawnEntity(passenger);
+
+            passenger.startRiding(mount);
         }
     }
 

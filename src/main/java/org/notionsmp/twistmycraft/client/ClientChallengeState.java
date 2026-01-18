@@ -33,7 +33,8 @@ public class ClientChallengeState {
             ChallengeType.DESATURATE,
             ChallengeType.INVERT_COLOR,
             ChallengeType.OVERSATURATE,
-            ChallengeType.MOSAIC
+            ChallengeType.MOSAIC,
+            ChallengeType.MEGA_INVERT
     );
 
     public static int disabledKey = -1;
@@ -102,7 +103,7 @@ public class ClientChallengeState {
         return switch (type) {
             case RED_SCREEN -> new Identifier("twistmycraft", "shaders/post/red.json");
             case DESATURATE -> new Identifier("twistmycraft", "shaders/post/desaturate.json");
-            case INVERT_COLOR -> new Identifier("minecraft", "shaders/post/invert.json");
+            case INVERT_COLOR, MEGA_INVERT -> new Identifier("minecraft", "shaders/post/invert.json");
             case OVERSATURATE -> new Identifier("twistmycraft", "shaders/post/oversaturate.json");
             case MOSAIC -> new Identifier("twistmycraft", "shaders/post/mosaic.json");
             default -> null;
