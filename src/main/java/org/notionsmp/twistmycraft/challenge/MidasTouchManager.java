@@ -8,26 +8,41 @@ import net.minecraft.item.*;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-
 import java.util.List;
+import java.util.Random;
 
 public class MidasTouchManager {
 
     static List<Block> dontReplace = List.of(Blocks.AIR, Blocks.END_PORTAL_FRAME, Blocks.END_PORTAL, Blocks.NETHER_PORTAL, Blocks.BEDROCK);
+    private static final Random RANDOM = new Random();
+    private static final double chancePercent = 25;
 
     public static void applyMidasTouch(ServerPlayerEntity player) {
         World world = player.world;
         BlockPos playerPos = player.getBlockPos();
 
         int size = 5;
+        int gradientSize = 2;
 
-        for (int x = -size; x <= size; x++) {
-            for (int y = -size; y <= size; y++) {
-                for (int z = -size; z <= size; z++) {
+        int fullSize=size+gradientSize;
+
+        for (int x = -fullSize; x <= fullSize; x++) {
+            for (int y = -fullSize; y <= fullSize; y++) {
+                for (int z = -fullSize; z <= fullSize; z++) {
                     BlockPos targetPos = playerPos.add(x, y, z);
-                    if (world.getBlockState(targetPos).getBlock() != Blocks.GOLD_BLOCK &&
-                            !dontReplace.contains(world.getBlockState(targetPos).getBlock())) {
+                    Block currentBlock = world.getBlockState(targetPos).getBlock();
+
+                    if (currentBlock == Blocks.GOLD_BLOCK || dontReplace.contains(currentBlock)) continue;
+                    if (!world.getBlockState(targetPos).isSolidBlock(world, targetPos)) continue;
+
+                    int distance = Math.max(Math.abs(x), Math.max(Math.abs(y), Math.abs(z)));
+
+                    if (distance <= size) {
                         world.setBlockState(targetPos, Blocks.GOLD_BLOCK.getDefaultState());
+                    } else if (distance <= size + gradientSize) {
+                        if (RANDOM.nextBoolean()) {
+                            world.setBlockState(targetPos, Blocks.GOLD_BLOCK.getDefaultState());
+                        }
                     }
                 }
             }
@@ -38,10 +53,12 @@ public class MidasTouchManager {
         for (int slot = 0; slot < inventory.size(); slot++) {
             ItemStack stack = inventory.getStack(slot);
             if (!stack.isEmpty() && isToolOrArmor(stack)) {
-                Item item = stack.getItem();
-                Item goldenItem = getGoldenEquivalent(item);
-                if (goldenItem != null) {
-                    inventory.setStack(slot, new ItemStack(goldenItem, stack.getCount()));
+                if (RANDOM.nextFloat() < chancePercent/100) {
+                    Item item = stack.getItem();
+                    Item goldenItem = getGoldenEquivalent(item);
+                    if (goldenItem != null) {
+                        inventory.setStack(slot, new ItemStack(goldenItem, stack.getCount()));
+                    }
                 }
             }
         }
@@ -79,9 +96,11 @@ public class MidasTouchManager {
         for (EquipmentSlot slot : armorSlots) {
             ItemStack armor = player.getEquippedStack(slot);
             if (!armor.isEmpty() && armor.getItem() instanceof ArmorItem) {
-                Item goldenItem = getGoldenEquivalent(armor.getItem());
-                if (goldenItem != null) {
-                    player.equipStack(slot, new ItemStack(goldenItem, armor.getCount()));
+                if (RANDOM.nextFloat() < chancePercent/100) {
+                    Item goldenItem = getGoldenEquivalent(armor.getItem());
+                    if (goldenItem != null) {
+                        player.equipStack(slot, new ItemStack(goldenItem, armor.getCount()));
+                    }
                 }
             }
         }

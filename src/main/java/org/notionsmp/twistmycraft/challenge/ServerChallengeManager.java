@@ -35,12 +35,15 @@ import java.util.*;
 
 public class ServerChallengeManager {
     private static final Random RANDOM = new Random();
-    private static final Map<MinecraftServer, TimerState> SERVER_TIMERS = new HashMap<>();
+    private static final Map<MinecraftServer, TimerState> TIMERS = new HashMap<>();
+
     private static ChallengeType active;
     private static ChallengeType last;
-    private static UUID slowUUID = UUID.fromString("f35991f1-dc56-445f-97ab-1bce60d74faa");
 
-    public static final Map<String, String> playerKeybinds = new HashMap<>();
+    private static boolean running;
+    private static boolean paused;
+
+    private static final UUID slowUUID = UUID.fromString("f35991f1-dc56-445f-97ab-1bce60d74faa");
 
     private static class TimerState {
         int ticks;
@@ -49,84 +52,117 @@ public class ServerChallengeManager {
 
     public static void init() {
         ServerTickEvents.START_SERVER_TICK.register(ServerChallengeManager::tick);
+
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
-            if (active != null) {
-                end(server);
-                active = null;
-            }
-            SERVER_TIMERS.clear();
-            playerKeybinds.clear();
+            stop(server);
+            TIMERS.clear();
         });
 
         CommandRegistrationCallback.EVENT.register((dispatcher, dedicated) -> {
             dispatcher.register(
                     CommandManager.literal("tmc")
-                            .then(CommandManager.argument("challenge", StringArgumentType.word())
-                                    .suggests((context, builder) -> {
-                                        for (ChallengeType type : ChallengeType.values()) {
-                                            builder.suggest(type.name().toLowerCase());
-                                        }
-                                        builder.suggest("random");
-                                        return builder.buildFuture();
-                                    })
+                            .then(CommandManager.literal("start")
                                     .executes(ctx -> {
-                                        String name = StringArgumentType.getString(ctx, "challenge");
-                                        ChallengeType type;
-                                        if (Objects.equals(name, "random")) {
-                                            type = ChallengeType.random(RANDOM);
-                                        } else {
-                                            try {
-                                                type = ChallengeType.valueOf(name.toUpperCase());
-                                            } catch (Exception e) {
-                                                ctx.getSource().sendFeedback(new LiteralText("Invalid challenge"), false);
-                                                return 0;
-                                            }
-                                        }
-                                        MinecraftServer server = ctx.getSource().getMinecraftServer();
-                                        resetChallenge(server, type);
-                                        ctx.getSource().sendFeedback(new LiteralText("Challenge set to " + type.name()), false);
+                                        start(ctx.getSource().getMinecraftServer());
+                                        ctx.getSource().sendFeedback(new LiteralText("Challenge timer started."), false);
                                         return 1;
                                     })
+                            )
+                            .then(CommandManager.literal("pause")
+                                    .executes(ctx -> {
+                                        pause();
+                                        ctx.getSource().sendFeedback(new LiteralText("Challenge timer paused."), false);
+                                        return 1;
+                                    })
+                            )
+                            .then(CommandManager.literal("stop")
+                                    .executes(ctx -> {
+                                        stop(ctx.getSource().getMinecraftServer());
+                                        ctx.getSource().sendFeedback(new LiteralText("Challenge timer stopped."), false);
+                                        return 1;
+                                    })
+                            )
+                            .then(CommandManager.literal("challenge")
+                                    .then(CommandManager.argument("challenge", StringArgumentType.word())
+                                            .suggests((context, builder) -> {
+                                                for (ChallengeType t : ChallengeType.values())
+                                                    builder.suggest(t.name().toLowerCase());
+                                                builder.suggest("random");
+                                                return builder.buildFuture();
+                                            })
+                                            .executes(ctx -> {
+                                                String name = StringArgumentType.getString(ctx, "challenge");
+                                                ChallengeType type;
+
+                                                if (name.equalsIgnoreCase("random")) {
+                                                    type = ChallengeType.random(RANDOM);
+                                                } else {
+                                                    try {
+                                                        type = ChallengeType.valueOf(name.toUpperCase());
+                                                    } catch (IllegalArgumentException e) {
+                                                        ctx.getSource().sendError(new LiteralText("Unknown challenge: " + name));
+                                                        return 0;
+                                                    }
+                                                }
+
+                                                resetChallenge(ctx.getSource().getMinecraftServer(), type);
+                                                ctx.getSource().sendFeedback(new LiteralText("Challenge set to " + type.name()), false);
+                                                return 1;
+                                            })
+                                    )
                             )
             );
         });
     }
 
     private static void tick(MinecraftServer server) {
-        TimerState timer = SERVER_TIMERS.computeIfAbsent(server, k -> new TimerState());
-        timer.maxTicks = server.getGameRules().get(TwistMyCraft.CHALLENGE_INTERVAL).get() * 20 * 60;
+        if (!running || paused) return;
 
-        timer.ticks++;
-        syncBar(server, timer);
+        TimerState t = TIMERS.computeIfAbsent(server, s -> new TimerState());
+        t.maxTicks = server.getGameRules().get(TwistMyCraft.CHALLENGE_INTERVAL).get() * 20;
+        t.ticks++;
 
-        if (timer.ticks < timer.maxTicks) return;
+        syncBar(server, t);
 
-        timer.ticks = 0;
+        if (t.ticks < t.maxTicks) return;
 
-        if (active != null) {
-            end(server);
-        }
+        t.ticks = 0;
 
-        start(server);
-    }
-
-
-    private static void syncBar(MinecraftServer server, TimerState timer) {
-        PacketByteBuf buf = new PacketByteBuf(Unpooled.buffer());
-        buf.writeInt(timer.ticks);
-        buf.writeInt(timer.maxTicks);
-        for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
-            ServerSidePacketRegistry.INSTANCE.sendToPlayer(player, ModPackets.BAR, buf);
-        }
+        if (active != null) end(server);
+        startNext(server);
     }
 
     private static void start(MinecraftServer server) {
-        TimerState timer = SERVER_TIMERS.get(server);
+        if (!running) {
+            running = true;
+            paused = false;
+            TIMERS.computeIfAbsent(server, s -> new TimerState()).ticks = 0;
+            return;
+        }
+        if (paused) paused = false;
+    }
 
+    private static void pause() {
+        paused = true;
+    }
+
+    private static void stop(MinecraftServer server) {
+        running = false;
+        paused = false;
+
+        if (active != null) end(server);
+
+        TimerState t = TIMERS.computeIfAbsent(server, s -> new TimerState());
+        t.ticks = 0;
+        t.maxTicks = 0;
+
+        resetBar(server);
+    }
+
+    private static void startNext(MinecraftServer server) {
         ChallengeType next;
-        do {
-            next = ChallengeType.random(RANDOM);
-        } while (next == last);
+        do next = ChallengeType.random(RANDOM);
+        while (next == last);
 
         last = next;
         active = next;
@@ -137,37 +173,59 @@ public class ServerChallengeManager {
         PacketByteBuf buf = new PacketByteBuf(Unpooled.buffer());
         buf.writeEnumConstant(active);
 
-        for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
-            applyServer(player, active);
-            ServerSidePacketRegistry.INSTANCE.sendToPlayer(player, ModPackets.START, buf);
+        for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+            applyServer(p, active);
+            ServerSidePacketRegistry.INSTANCE.sendToPlayer(p, ModPackets.START, buf);
         }
     }
 
+    public static void resetChallenge(MinecraftServer server, ChallengeType type) {
+        TimerState t = TIMERS.computeIfAbsent(server, s -> new TimerState());
+        t.ticks = 0;
+
+        if (active != null) end(server);
+
+        active = type;
+        if (active == ChallengeType.RANDOM_DROPS)
+            ServerChallengeState.randomDrops = true;
+
+        PacketByteBuf buf = new PacketByteBuf(Unpooled.buffer());
+        buf.writeEnumConstant(active);
+
+        for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+            applyServer(p, active);
+            ServerSidePacketRegistry.INSTANCE.sendToPlayer(p, ModPackets.START, buf);
+        }
+    }
 
     private static void end(MinecraftServer server) {
         PacketByteBuf buf = new PacketByteBuf(Unpooled.buffer());
 
-        for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
-            revertServer(player, active);
-            ServerSidePacketRegistry.INSTANCE.sendToPlayer(player, ModPackets.END, buf);
+        for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+            revertServer(p, active);
+            ServerSidePacketRegistry.INSTANCE.sendToPlayer(p, ModPackets.END, buf);
         }
 
-        if (active == ChallengeType.RANDOM_DROPS) ServerChallengeState.randomDrops = false;
+        if (active == ChallengeType.RANDOM_DROPS)
+            ServerChallengeState.randomDrops = false;
+
         active = null;
     }
 
-    public static void resetChallenge(MinecraftServer server, ChallengeType type) {
-        TimerState timer = SERVER_TIMERS.computeIfAbsent(server, k -> new TimerState());
-        timer.ticks = 0;
-        end(server);
-        active = type;
-        if (active == ChallengeType.RANDOM_DROPS) ServerChallengeState.randomDrops = true;
+    private static void syncBar(MinecraftServer server, TimerState t) {
         PacketByteBuf buf = new PacketByteBuf(Unpooled.buffer());
-        buf.writeEnumConstant(active);
-        for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
-            applyServer(player, active);
-            ServerSidePacketRegistry.INSTANCE.sendToPlayer(player, ModPackets.START, buf);
-        }
+        buf.writeInt(t.ticks);
+        buf.writeInt(t.maxTicks);
+        for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList())
+            ServerSidePacketRegistry.INSTANCE.sendToPlayer(p, ModPackets.BAR, buf);
+    }
+
+    private static void resetBar(MinecraftServer server) {
+        PacketByteBuf buf = new PacketByteBuf(Unpooled.buffer());
+        buf.writeInt(0);
+        buf.writeInt(0);
+        for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList())
+            ServerSidePacketRegistry.INSTANCE.sendToPlayer(p, ModPackets.BAR, buf);
     }
 
     private static void applyServer(ServerPlayerEntity player, ChallengeType type) {
@@ -182,58 +240,59 @@ public class ServerChallengeManager {
                 player.setHealth(8.0F);
             }
             case BARTER -> barter(player, 5);
-            case SLOW -> player.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED).addTemporaryModifier(new EntityAttributeModifier(slowUUID, "slow", -0.08, EntityAttributeModifier.Operation.ADDITION));
+            case SLOW -> player.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED)
+                    .addTemporaryModifier(new EntityAttributeModifier(
+                            slowUUID, "slow", -0.08, EntityAttributeModifier.Operation.ADDITION));
             case MIDAS_TOUCH -> MidasTouchManager.applyMidasTouch(player);
         }
     }
 
+    private static void revertServer(ServerPlayerEntity player, ChallengeType type) {
+        if (type == ChallengeType.FOUR_HEARTS)
+            player.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(20.0);
+        if (type == ChallengeType.SLOW)
+            player.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED).removeModifier(slowUUID);
+    }
+
     private static void barter(ServerPlayerEntity player, int amount) {
         ServerWorld world = player.getServerWorld();
-        LootTable lootTable = world.getServer()
-                .getLootManager()
-                .getTable(LootTables.PIGLIN_BARTERING_GAMEPLAY);
+        LootTable table = world.getServer().getLootManager().getTable(LootTables.PIGLIN_BARTERING_GAMEPLAY);
 
         for (int i = 0; i < amount; i++) {
-            List<ItemStack> loot = lootTable.generateLoot(
+            List<ItemStack> loot = table.generateLoot(
                     new LootContext.Builder(world)
                             .parameter(LootContextParameters.THIS_ENTITY, player)
                             .random(world.random)
                             .build(LootContextTypes.BARTER)
             );
-
-            for (ItemStack stack : loot) {
+            for (ItemStack stack : loot)
                 player.dropItem(stack, true, false);
-            }
         }
     }
 
-
-
-    private static <T extends MobEntity> void spawnHostileEntities(ServerPlayerEntity player, EntityType<T> entityType, int count) {
+    private static <T extends MobEntity> void spawnHostileEntities(ServerPlayerEntity player, EntityType<T> type, int count) {
         BlockPos pos = player.getBlockPos();
         World world = player.world;
 
         for (int i = 0; i < count; i++) {
-            T entity = entityType.create(world);
-            entity.refreshPositionAndAngles(pos, 0, 0);
+            T e = type.create(world);
+            e.refreshPositionAndAngles(pos, 0, 0);
 
-            if (entity instanceof Angerable angerable) {
-                angerable.setAngryAt(player.getUuid());
-                angerable.setAngerTime(Integer.MAX_VALUE);
+            if (e instanceof Angerable a) {
+                a.setAngryAt(player.getUuid());
+                a.setAngerTime(Integer.MAX_VALUE);
             }
+            if (e instanceof HostileEntity h)
+                h.setTarget(player);
 
-            if (entity instanceof HostileEntity hostile) {
-                hostile.setTarget(player);
-            }
-
-            world.spawnEntity(entity);
+            world.spawnEntity(e);
         }
     }
 
     private static <T extends MobEntity, P extends MobEntity> void spawnJockey(
             ServerPlayerEntity player,
-            EntityType<T> entityType,
-            EntityType<P> passengerType,
+            EntityType<T> mountType,
+            EntityType<P> riderType,
             int amount,
             boolean baby
     ) {
@@ -241,33 +300,28 @@ public class ServerChallengeManager {
         World world = player.world;
 
         for (int i = 0; i < amount; i++) {
-            T mount = entityType.create(world);
+            T mount = mountType.create(world);
+            P rider = riderType.create(world);
+
             mount.refreshPositionAndAngles(pos, 0, 0);
+            rider.refreshPositionAndAngles(pos, 0, 0);
 
-            P passenger = passengerType.create(world);
-            passenger.refreshPositionAndAngles(pos, 0, 0);
-
-            if (mount instanceof Angerable angerableMount) {
-                angerableMount.setAngryAt(player.getUuid());
-                angerableMount.setAngerTime(Integer.MAX_VALUE);
+            if (mount instanceof Angerable a) {
+                a.setAngryAt(player.getUuid());
+                a.setAngerTime(Integer.MAX_VALUE);
             }
-
-            if (passenger instanceof Angerable angerablePassenger) {
-                angerablePassenger.setAngryAt(player.getUuid());
-                angerablePassenger.setAngerTime(Integer.MAX_VALUE);
+            if (rider instanceof Angerable a) {
+                a.setAngryAt(player.getUuid());
+                a.setAngerTime(Integer.MAX_VALUE);
             }
+            if (mount instanceof HostileEntity h)
+                h.setTarget(player);
+            if (rider instanceof HostileEntity h)
+                h.setTarget(player);
 
-            if (mount instanceof HostileEntity hostileMount) {
-                hostileMount.setTarget(player);
-            }
+            if (baby) rider.setBaby(true);
 
-            if (passenger instanceof HostileEntity hostilePassenger) {
-                hostilePassenger.setTarget(player);
-            }
-
-            if (baby) passenger.setBaby(true);
-
-            StatusEffectInstance fireResistance = new StatusEffectInstance(
+            StatusEffectInstance fireRes = new StatusEffectInstance(
                     StatusEffects.FIRE_RESISTANCE,
                     Integer.MAX_VALUE,
                     0,
@@ -276,22 +330,12 @@ public class ServerChallengeManager {
                     false
             );
 
-            mount.addStatusEffect(fireResistance);
-            passenger.addStatusEffect(fireResistance);
+            mount.addStatusEffect(fireRes);
+            rider.addStatusEffect(fireRes);
 
             world.spawnEntity(mount);
-            world.spawnEntity(passenger);
-
-            passenger.startRiding(mount);
-        }
-    }
-
-    private static void revertServer(ServerPlayerEntity player, ChallengeType type) {
-        if (type == ChallengeType.FOUR_HEARTS) {
-            player.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(20.0);
-        }
-        if (type == ChallengeType.SLOW) {
-            player.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED).removeModifier(slowUUID);
+            world.spawnEntity(rider);
+            rider.startRiding(mount);
         }
     }
 }

@@ -11,7 +11,11 @@ import org.notionsmp.twistmycraft.stream.StreamerManager;
 
 public class TwistMyCraft implements ModInitializer {
     public static final GameRules.Key<GameRules.IntRule> CHALLENGE_INTERVAL =
-            GameRuleRegistry.register("challengeInterval", GameRules.Category.MISC, GameRuleFactory.createIntRule(5, 1, 60));
+            GameRuleRegistry.register(
+                    "challengeInterval",
+                    GameRules.Category.MISC,
+                    GameRuleFactory.createIntRule(60, 1, 86400)
+            );
 
     @Override
     public void onInitialize() {

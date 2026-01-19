@@ -1,4 +1,4 @@
 {
   "gamerule.challengeInterval": "Challenge Interval",
-  "gamerule.challengeInterval.description": "How long between each challenge gets rolled (in minutes)"
+  "gamerule.challengeInterval.description": "How long between each challenge gets rolled (in seconds)"
 }
