@@ -26,7 +26,17 @@ public class IntroScreen extends Screen {
 
         drawCenteredString(matrices, this.textRenderer, "Made by YeahAkis_", this.width / 2, 60, 0xFFB3B3B3);
 
-        int centerY = this.height / 2 - 30;
+        int flashingLightsColor = ColorUtil.getSineWaveColor(0xFF0000, 0xFFBB00, 10);
+        drawCenteredString(
+                matrices,
+                this.textRenderer,
+                "FLASHING LIGHTS",
+                this.width / 2,
+                80,
+                flashingLightsColor
+        );
+
+        int centerY = this.height / 2 - 10;
         drawCenteredString(
                 matrices,
                 this.textRenderer,
