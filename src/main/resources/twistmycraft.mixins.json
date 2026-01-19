@@ -16,6 +16,7 @@
     "MixinKeyBinding",
     "MixinKeyboard",
     "MixinOptionsScreen",
+    "accessor.GameRendererAccessor",
     "accessor.KeyBindingAccessor",
     "accessor.ScreenAccessor",
     "invoker.GameRendererInvoker",

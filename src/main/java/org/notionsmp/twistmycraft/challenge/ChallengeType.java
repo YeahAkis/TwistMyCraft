@@ -22,6 +22,7 @@ public enum ChallengeType {
     QUAKE_FOV("Quake Pro FOV"),
     RANDOM_DROPS("Random Drops"),
     RANDOM_LANGUAGE("Random Language"),
+    RANDOM_SHADER("Shader Roulette"),
     RED_SCREEN("Hope you like red!"),
     SLOW("Somebody say \"speed\"run?"),
     SPIDER_JOCKEY("Yuck, I hate spiders"),
