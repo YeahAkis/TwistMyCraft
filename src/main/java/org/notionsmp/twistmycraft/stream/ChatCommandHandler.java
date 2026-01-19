@@ -20,9 +20,9 @@ public abstract class ChatCommandHandler extends Thread {
 
     protected final MinecraftServer server;
 
-    private static final double JUMP_LAUNCH_DELAY = 5.0;
-    private static final double DIAMOND_DELAY = 10.0;
-    private static final double EXPLODE_DELAY = 15.0;
+    private static final double JUMP_LAUNCH_DELAY = 120.0;
+    private static final double DIAMOND_DELAY = 60.0;
+    private static final double EXPLODE_DELAY = 300.0;
 
     private final Map<CooldownType, Long> cooldowns = new EnumMap<>(CooldownType.class);
 
