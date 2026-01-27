@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.UUID;
 
 public abstract class ChatCommandHandler extends Thread {
-    protected static final boolean DEBUG = true;
+    protected static final boolean DEBUG = Boolean.getBoolean("twistmycraft.debug");
 
     protected final MinecraftServer server;
 
@@ -107,10 +107,15 @@ public abstract class ChatCommandHandler extends Thread {
                         p.addVelocity(0, 5.0, 0);
                         p.velocityModified = true;
                     }
-                    case "diamond" -> p.giveItemStack(new ItemStack(Items.DIAMOND).setCustomName(new LiteralText("Gift from Chat")));
-                    case "cobble", "cobblestone" ->
-                            p.giveItemStack(new ItemStack(Items.COBBLESTONE, 64).setCustomName(new LiteralText("Gift from Chat")));
-                    case "enderpearl" -> p.giveItemStack(new ItemStack(Items.ENDER_PEARL).setCustomName(new LiteralText("Gift from Chat")));
+                    case "diamond" -> p.giveItemStack(
+                            new ItemStack(Items.DIAMOND).setCustomName(new LiteralText("Gift from Chat"))
+                    );
+                    case "cobble", "cobblestone" -> p.giveItemStack(
+                            new ItemStack(Items.COBBLESTONE, 64).setCustomName(new LiteralText("Gift from Chat"))
+                    );
+                    case "enderpearl" -> p.giveItemStack(
+                            new ItemStack(Items.ENDER_PEARL).setCustomName(new LiteralText("Gift from Chat"))
+                    );
                     case "xp" -> p.addExperience(50);
                     case "explode" -> {
                         CreeperEntity creeper = EntityType.CREEPER.create(p.getEntityWorld());

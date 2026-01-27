@@ -15,7 +15,7 @@ public class MidasTouchManager {
 
     static List<Block> dontReplace = List.of(Blocks.AIR, Blocks.END_PORTAL_FRAME, Blocks.END_PORTAL, Blocks.NETHER_PORTAL, Blocks.BEDROCK);
     private static final Random RANDOM = new Random();
-    private static final double chancePercent = 25;
+    private static final double chancePercent = 40;
 
     public static void applyMidasTouch(ServerPlayerEntity player) {
         World world = player.world;

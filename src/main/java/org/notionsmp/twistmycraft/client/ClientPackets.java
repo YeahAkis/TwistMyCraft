@@ -23,5 +23,13 @@ public class ClientPackets {
                 ClientChallengeState.barMax = m;
             });
         });
+
+        ClientSidePacketRegistry.INSTANCE.register(ModPackets.CHAT_MESSAGE, (ctx, buf) -> {
+            String name = buf.readString();
+            String msg = buf.readString();
+            int color = buf.readInt();
+            boolean isMod = buf.readBoolean();
+            ctx.getTaskQueue().execute(() -> ClientChatState.addMessage(name, msg, color, isMod));
+        });
     }
 }
