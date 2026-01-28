@@ -4,7 +4,9 @@
   "package": "org.notionsmp.twistmycraft.mixin",
   "compatibilityLevel": "JAVA_8",
   "mixins": [
-    "MixinLootTable"
+    "MixinLootTable",
+    "accessor.BiomeArrayAccessor",
+    "invoker.WorldInvoker"
   ],
   "client": [
     "KeyboardInputMixin",

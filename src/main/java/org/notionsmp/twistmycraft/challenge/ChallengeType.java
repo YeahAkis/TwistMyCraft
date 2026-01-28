@@ -16,6 +16,7 @@ public enum ChallengeType {
     MIDAS_TOUCH("Midas Touch"),
     MEGA_INVERT("Why don't we invert everything"),
     MOSAIC("Low resolution"),
+    NETHER("Here, have some Nether"),
     NO_JUMP("No Jumping"),
     OFF_CENTER("Off Centered"),
     OVERSATURATE("My eyes are bleeding"),

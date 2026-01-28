@@ -244,6 +244,7 @@ public class ServerChallengeManager {
                     .addTemporaryModifier(new EntityAttributeModifier(
                             slowUUID, "slow", -0.08, EntityAttributeModifier.Operation.ADDITION));
             case MIDAS_TOUCH -> MidasTouchManager.applyMidasTouch(player);
+            case NETHER -> NetherWorldManager.apply(player);
         }
     }
 
