@@ -12,14 +12,12 @@ public class KeyboardInputMixin {
 
     @Inject(method = "tick", at = @At("TAIL"))
     private void invertMovement(boolean slowDown, CallbackInfo ci) {
-        if (!ClientChallengeState.invertedKeys) return;
+        if (!ClientChallengeState.invertMovement()) return;
 
         KeyboardInput self = (KeyboardInput)(Object)this;
 
         self.movementForward *= -1.0F;
         self.movementSideways *= -1.0F;
-
-        // keep booleans consistent
         boolean f = self.pressingForward;
         self.pressingForward = self.pressingBack;
         self.pressingBack = f;

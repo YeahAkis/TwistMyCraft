@@ -14,7 +14,7 @@ public class MixinClientPlayerEntity {
 
     @Inject(method = "tickMovement", at = @At("HEAD"))
     private void disableAutoJumpIfNoJump(CallbackInfo ci) {
-        if (ClientChallengeState.noJump) {
+        if (ClientChallengeState.preventJump()) {
             this.autoJumpEnabled = false;
         }
     }

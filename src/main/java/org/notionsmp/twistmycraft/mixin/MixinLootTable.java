@@ -6,7 +6,7 @@ import net.minecraft.loot.LootTable;
 import net.minecraft.loot.context.LootContext;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.registry.Registry;
-import org.notionsmp.twistmycraft.challenge.ServerChallengeState;
+import org.notionsmp.twistmycraft.challenge.ServerChallengeManager;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -24,7 +24,7 @@ public class MixinLootTable {
             cancellable = true
     )
     private void randomize(LootContext context, CallbackInfoReturnable<List<ItemStack>> cir) {
-        if (!ServerChallengeState.randomDrops) return;
+        if (!ServerChallengeManager.isChallengeActive("random_drops")) return;
 
         Random random = context.getRandom();
         int index = random.nextInt(Registry.ITEM.getIds().size());

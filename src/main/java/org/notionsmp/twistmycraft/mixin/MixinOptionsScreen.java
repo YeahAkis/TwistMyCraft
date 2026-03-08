@@ -6,7 +6,6 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.SliderWidget;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.TranslatableText;
-import org.notionsmp.twistmycraft.challenge.ChallengeType;
 import org.notionsmp.twistmycraft.client.ClientChallengeState;
 import org.notionsmp.twistmycraft.client.StreamerOptionsScreen;
 import org.notionsmp.twistmycraft.mixin.accessor.ScreenAccessor;
@@ -34,7 +33,6 @@ public class MixinOptionsScreen {
                                 .openScreen(new StreamerOptionsScreen(self))
                 )
         );
-        if (ClientChallengeState.active == null) return;
 
         ScreenAccessor accessor = (ScreenAccessor)(Object)this;
         for (AbstractButtonWidget widget : accessor.getButtons()) {
@@ -47,29 +45,29 @@ public class MixinOptionsScreen {
                     TranslatableText translatable = (TranslatableText) b.getMessage();
                     String key = translatable.getKey();
 
-                    if ((ClientChallengeState.active.name().equals("INVERTED_KEYS") || ClientChallengeState.active.name().equals("INVERTED_MOUSE")) && key.contains("controls")) {
+                    if (ClientChallengeState.lockControls() && key.contains("controls")) {
                         b.active = false;
                     }
 
-                    if (ClientChallengeState.active.name().equals("INVERTED_MOUSE") && key.contains("mouse")) {
+                    if (ClientChallengeState.lockMouseOptions() && key.contains("mouse")) {
                         b.active = false;
                     }
 
-                    if (ClientChallengeState.active.name().equals("RANDOM_LANGUAGE") && key.contains("language")) {
+                    if (ClientChallengeState.lockLanguageOptions() && key.contains("language")) {
                         b.active = false;
                     }
                 }
-                else if (ClientChallengeState.active.name().equals("INVERTED_KEYS") && (text.contains("controls") || text.contains("key"))) {
+                else if (ClientChallengeState.lockControls() && (text.contains("controls") || text.contains("key"))) {
                     b.active = false;
                 }
 
-                if (ClientChallengeState.active.name().equals("INVERTED_MOUSE") && text.contains("mouse")) {
+                if (ClientChallengeState.lockMouseOptions() && text.contains("mouse")) {
                     b.active = false;
                 }
             }
             else if (widget instanceof SliderWidget) {
                 SliderWidget slider = (SliderWidget) widget;
-                if ((ClientChallengeState.active.equals(ChallengeType.QUAKE_FOV) || ClientChallengeState.active.equals(ChallengeType.UPSIDE_DOWN)) && text.contains("fov")) {
+                if (ClientChallengeState.lockFov() && text.contains("fov")) {
                     slider.active = false;
                 }
             }

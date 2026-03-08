@@ -17,13 +17,34 @@ public class MixinInGameHud {
     private void render(MatrixStack matrices, float tickDelta, CallbackInfo ci) {
         MinecraftClient mc = MinecraftClient.getInstance();
         int width = mc.getWindow().getScaledWidth();
+        int hudTop = 0;
 
-        if (ClientChallengeState.barMax > 0) {
-            int filled = (int) ((float) ClientChallengeState.barTicks / ClientChallengeState.barMax * width);
+        if (ClientChallengeState.hasIntervalBar()) {
+            int progress = ClientChallengeState.getIntervalTicks() - ClientChallengeState.getIntervalRemainingTicks();
+            int filled = ClientChallengeState.getIntervalTicks() <= 0
+                    ? 0
+                    : (int) ((float) progress / (float) ClientChallengeState.getIntervalTicks() * width);
+            InGameHud.fill(matrices, 0, 0, width, 4, 0x33000000);
             InGameHud.fill(matrices, 0, 0, filled, 4, 0xFF7B2FFF);
-            if (ClientChallengeState.active != null) {
-                mc.textRenderer.drawWithShadow(matrices, ClientChallengeState.active.getDisplayName(), 4, 6, 0xFFFFFFFF);
+            hudTop = 8;
+        }
+
+        int challengeY = hudTop + 8;
+        for (ClientChallengeState.DisplayEntry entry : ClientChallengeState.getDisplayEntries()) {
+            int textX = 8;
+            int textY = challengeY;
+            int barWidth = Math.min(220, Math.max(140, width / 4));
+            var lines = mc.textRenderer.wrapLines(new LiteralText(entry.name()), barWidth);
+            int textHeight = Math.max(10, lines.size() * 10);
+            int barY = textY + textHeight + 2;
+            int filled = entry.totalTicks() <= 0 ? 0 : (int) ((float) entry.remainingTicks() / (float) entry.totalTicks() * barWidth);
+            InGameHud.fill(matrices, textX - 4, textY - 4, textX + barWidth + 4, barY + 6, 0x66000000);
+            for (int i = 0; i < lines.size(); i++) {
+                mc.textRenderer.drawWithShadow(matrices, lines.get(i), textX, textY + (i * 10), 0xFFFFFFFF);
             }
+            InGameHud.fill(matrices, textX, barY, textX + barWidth, barY + 2, 0x33FFFFFF);
+            InGameHud.fill(matrices, textX, barY, textX + filled, barY + 2, 0xFFFFFFFF);
+            challengeY = barY + 10;
         }
 
         ClientChatState.tickCull();

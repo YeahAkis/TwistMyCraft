@@ -4,6 +4,7 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.gamerule.v1.GameRuleFactory;
 import net.fabricmc.fabric.api.gamerule.v1.GameRuleRegistry;
 import net.minecraft.world.GameRules;
+import org.notionsmp.twistmycraft.challenge.ChallengeRegistry;
 import org.notionsmp.twistmycraft.challenge.ServerChallengeManager;
 import org.notionsmp.twistmycraft.config.StreamerClientConfig;
 import org.notionsmp.twistmycraft.config.StreamerServerConfig;
@@ -21,7 +22,7 @@ public class TwistMyCraft implements ModInitializer {
     public void onInitialize() {
         StreamerClientConfig.load();
         StreamerServerConfig.load();
-
+        ChallengeRegistry.init();
         ServerChallengeManager.init();
         StreamerManager.init();
     }

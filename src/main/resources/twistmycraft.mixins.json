@@ -15,11 +15,9 @@
     "MixinGameOptions",
     "MixinGameRenderer",
     "MixinInGameHud",
-    "MixinKeyBinding",
     "MixinKeyboard",
     "MixinOptionsScreen",
     "accessor.GameRendererAccessor",
-    "accessor.KeyBindingAccessor",
     "accessor.ScreenAccessor",
     "invoker.GameRendererInvoker",
     "invoker.ScreenInvoker"

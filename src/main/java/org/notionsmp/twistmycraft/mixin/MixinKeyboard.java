@@ -20,7 +20,7 @@ public class MixinKeyboard {
     private void handleChallenges(long window, int key, int scancode, int action, int modifiers, CallbackInfo ci) {
         if (window != this.client.getWindow().getHandle()) return;
 
-        if (ClientChallengeState.noJump && this.client.currentScreen == null) {
+        if (ClientChallengeState.preventJump() && this.client.currentScreen == null) {
             KeyBinding jumpKey = this.client.options.keyJump;
             if (jumpKey.matchesKey(key, scancode)) {
                 if (action == GLFW.GLFW_PRESS || action == GLFW.GLFW_REPEAT) {
@@ -33,10 +33,5 @@ public class MixinKeyboard {
             }
         }
 
-        if (ClientChallengeState.disabledKey != -1 && key == ClientChallengeState.disabledKey) {
-            if (action == GLFW.GLFW_PRESS || action == GLFW.GLFW_REPEAT) {
-                ci.cancel();
-            }
-        }
     }
 }
