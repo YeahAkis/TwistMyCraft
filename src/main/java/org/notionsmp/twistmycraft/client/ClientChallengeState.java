@@ -10,6 +10,7 @@ import org.notionsmp.twistmycraft.challenge.ChallengeClientContext;
 import org.notionsmp.twistmycraft.challenge.ChallengeInstance;
 import org.notionsmp.twistmycraft.challenge.ChallengeMode;
 import org.notionsmp.twistmycraft.challenge.ChallengeRegistry;
+import org.notionsmp.twistmycraft.challenge.ViewportMask;
 import org.notionsmp.twistmycraft.mixin.accessor.GameRendererAccessor;
 import org.notionsmp.twistmycraft.mixin.invoker.GameRendererInvoker;
 
@@ -205,6 +206,21 @@ public final class ClientChallengeState {
 
     public static boolean hasShaderChallenge() {
         return currentShaderInstance() != null;
+    }
+
+    public static ViewportMask getViewportMask(int screenWidth, int screenHeight, float tickDelta) {
+        List<ChallengeInstance> values = new ArrayList<>(ACTIVE.values());
+        values.sort(Comparator.comparingLong(ChallengeInstance::getToken).reversed());
+        for (ChallengeInstance instance : values) {
+            if (instance.getChallenge().getMode() != ChallengeMode.CLIENT) {
+                continue;
+            }
+            ViewportMask mask = instance.getChallenge().getViewportMask(screenWidth, screenHeight, tickDelta, tickCounter, instance);
+            if (mask != null) {
+                return mask;
+            }
+        }
+        return null;
     }
 
     public static List<DisplayEntry> getDisplayEntries() {

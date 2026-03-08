@@ -90,4 +90,8 @@ public abstract class Challenge {
     public Identifier getShader(ChallengeInstance instance) {
         return null;
     }
+
+    public ViewportMask getViewportMask(int screenWidth, int screenHeight, float tickDelta, long tickCounter, ChallengeInstance instance) {
+        return null;
+    }
 }
