@@ -6,7 +6,6 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.text.LiteralText;
 import org.notionsmp.twistmycraft.client.ClientChallengeState;
 import org.notionsmp.twistmycraft.client.ClientChatState;
-import org.notionsmp.twistmycraft.challenge.ViewportMask;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -19,19 +18,6 @@ public class MixinInGameHud {
         MinecraftClient mc = MinecraftClient.getInstance();
         int width = mc.getWindow().getScaledWidth();
         int hudTop = 0;
-        int height = mc.getWindow().getScaledHeight();
-        ViewportMask mask = ClientChallengeState.getViewportMask(width, height, tickDelta);
-
-        if (mask != null) {
-            int left = Math.max(0, mask.x());
-            int top = Math.max(0, mask.y());
-            int right = Math.min(width, mask.x() + mask.width());
-            int bottom = Math.min(height, mask.y() + mask.height());
-            InGameHud.fill(matrices, 0, 0, width, top, 0xFF000000);
-            InGameHud.fill(matrices, 0, bottom, width, height, 0xFF000000);
-            InGameHud.fill(matrices, 0, top, left, bottom, 0xFF000000);
-            InGameHud.fill(matrices, right, top, width, bottom, 0xFF000000);
-        }
 
         if (ClientChallengeState.hasIntervalBar()) {
             int progress = ClientChallengeState.getIntervalTicks() - ClientChallengeState.getIntervalRemainingTicks();
