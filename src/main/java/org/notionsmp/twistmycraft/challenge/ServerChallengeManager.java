@@ -14,14 +14,7 @@ import net.minecraft.text.LiteralText;
 import org.notionsmp.twistmycraft.TwistMyCraft;
 import org.notionsmp.twistmycraft.network.ModPackets;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Random;
-import java.util.Set;
+import java.util.*;
 
 public final class ServerChallengeManager {
     private static final Random RANDOM = new Random();

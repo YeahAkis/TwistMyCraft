@@ -1,12 +1,7 @@
 package org.notionsmp.twistmycraft.challenge.impl;
 
 import net.minecraft.util.Identifier;
-import org.notionsmp.twistmycraft.challenge.ChallengeClientContext;
-import org.notionsmp.twistmycraft.challenge.ChallengeDefinition;
-import org.notionsmp.twistmycraft.challenge.ChallengeInstance;
-import org.notionsmp.twistmycraft.challenge.ChallengeMode;
-import org.notionsmp.twistmycraft.challenge.ChallengeTiming;
-import org.notionsmp.twistmycraft.challenge.ShaderChallenge;
+import org.notionsmp.twistmycraft.challenge.*;
 
 import java.util.List;
 import java.util.Random;

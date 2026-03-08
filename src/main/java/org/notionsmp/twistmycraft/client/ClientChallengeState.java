@@ -5,20 +5,11 @@ import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.resource.language.LanguageDefinition;
 import net.minecraft.client.resource.language.LanguageManager;
 import net.minecraft.util.Identifier;
-import org.notionsmp.twistmycraft.challenge.Challenge;
-import org.notionsmp.twistmycraft.challenge.ChallengeClientContext;
-import org.notionsmp.twistmycraft.challenge.ChallengeInstance;
-import org.notionsmp.twistmycraft.challenge.ChallengeMode;
-import org.notionsmp.twistmycraft.challenge.ChallengeRegistry;
-import org.notionsmp.twistmycraft.challenge.ViewportMask;
+import org.notionsmp.twistmycraft.challenge.*;
 import org.notionsmp.twistmycraft.mixin.accessor.GameRendererAccessor;
 import org.notionsmp.twistmycraft.mixin.invoker.GameRendererInvoker;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public final class ClientChallengeState {
     private static final int INSTANT_DISPLAY_TICKS = 100;

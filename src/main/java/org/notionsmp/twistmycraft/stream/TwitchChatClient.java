@@ -1,10 +1,10 @@
 package org.notionsmp.twistmycraft.stream;
 
 import io.netty.buffer.Unpooled;
+import net.fabricmc.fabric.api.network.ServerSidePacketRegistry;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.fabricmc.fabric.api.network.ServerSidePacketRegistry;
 import org.notionsmp.twistmycraft.network.ModPackets;
 
 import java.io.BufferedReader;

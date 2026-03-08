@@ -1,12 +1,7 @@
 package org.notionsmp.twistmycraft.challenge.impl;
 
 import net.minecraft.util.Identifier;
-import org.notionsmp.twistmycraft.challenge.ChallengeClientContext;
-import org.notionsmp.twistmycraft.challenge.ChallengeDefinition;
-import org.notionsmp.twistmycraft.challenge.ChallengeInstance;
-import org.notionsmp.twistmycraft.challenge.ChallengeMode;
-import org.notionsmp.twistmycraft.challenge.ChallengeTiming;
-import org.notionsmp.twistmycraft.challenge.ShaderChallenge;
+import org.notionsmp.twistmycraft.challenge.*;
 
 @ChallengeDefinition(id = "mega_invert", name = "Why don't we invert everything", mode = ChallengeMode.CLIENT, timing = ChallengeTiming.TIMED, durationSeconds = 120)
 public class MegaInvertChallenge extends ShaderChallenge {

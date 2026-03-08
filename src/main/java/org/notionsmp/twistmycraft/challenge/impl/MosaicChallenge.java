@@ -1,11 +1,7 @@
 package org.notionsmp.twistmycraft.challenge.impl;
 
 import net.minecraft.util.Identifier;
-import org.notionsmp.twistmycraft.challenge.ChallengeDefinition;
-import org.notionsmp.twistmycraft.challenge.ChallengeInstance;
-import org.notionsmp.twistmycraft.challenge.ChallengeMode;
-import org.notionsmp.twistmycraft.challenge.ChallengeTiming;
-import org.notionsmp.twistmycraft.challenge.ShaderChallenge;
+import org.notionsmp.twistmycraft.challenge.*;
 
 @ChallengeDefinition(id = "mosaic", name = "Low resolution", mode = ChallengeMode.CLIENT, timing = ChallengeTiming.TIMED, durationSeconds = 120)
 public class MosaicChallenge extends ShaderChallenge {
