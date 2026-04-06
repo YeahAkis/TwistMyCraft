@@ -10,7 +10,7 @@ import org.notionsmp.twistmycraft.challenge.framework.TimedServerChallenge;
 
 import java.util.UUID;
 
-@ChallengeDefinition(id = "slow", name = "Somebody say \"speed\"run?", mode = ChallengeMode.SERVER, timing = ChallengeTiming.TIMED, durationSeconds = 120)
+@ChallengeDefinition(id = "slow", name = "Somebody say \"speed\"run?", mode = ChallengeMode.SERVER, timing = ChallengeTiming.TIMED, durationSeconds = 90)
 public class SlowChallenge extends TimedServerChallenge {
     private static final UUID SLOW_UUID = UUID.fromString("f35991f1-dc56-445f-97ab-1bce60d74faa");
 

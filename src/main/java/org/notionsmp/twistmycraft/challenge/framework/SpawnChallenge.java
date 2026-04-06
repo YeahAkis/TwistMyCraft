@@ -1,12 +1,18 @@
 package org.notionsmp.twistmycraft.challenge.framework;
 
+import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.Angerable;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.mob.SkeletonEntity;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.loot.LootTable;
 import net.minecraft.loot.LootTables;
 import net.minecraft.loot.context.LootContext;
@@ -86,6 +92,30 @@ public abstract class SpawnChallenge extends Challenge {
             if (baby) {
                 rider.setBaby(true);
             }
+
+            if (rider.getEquippedStack(EquipmentSlot.MAINHAND).isEmpty()) {
+                ItemStack weapon;
+                if (world.random.nextBoolean()) {
+                    weapon = new ItemStack(Items.BOW);
+                    if (world.random.nextFloat() < 0.3f) {
+                        weapon.addEnchantment(Enchantments.POWER, world.random.nextInt(3) + 1);
+                        weapon.addEnchantment(Enchantments.PUNCH, world.random.nextInt(2));
+                    }
+                } else {
+                    Item swordType = switch (world.random.nextInt(4)) {
+                        case 0 -> Items.DIAMOND_SWORD;
+                        case 1 -> Items.IRON_SWORD;
+                        case 2 -> Items.GOLDEN_SWORD;
+                        default -> Items.STONE_SWORD;
+                    };
+                    weapon = new ItemStack(swordType);
+                    if (world.random.nextFloat() < 0.3f) {
+                        weapon.addEnchantment(Enchantments.SHARPNESS, world.random.nextInt(3) + 1);
+                    }
+                }
+                rider.equipStack(EquipmentSlot.MAINHAND, weapon);
+            }
+
             StatusEffectInstance fireResistance = new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, Integer.MAX_VALUE, 0, false, false, false);
             mount.addStatusEffect(fireResistance);
             rider.addStatusEffect(fireResistance);

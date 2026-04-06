@@ -1,9 +1,10 @@
 package org.notionsmp.twistmycraft.challenge.impl;
 
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.boss.dragon.EnderDragonEntity;
 import net.minecraft.entity.mob.AmbientEntity;
 import net.minecraft.entity.mob.WaterCreatureEntity;
-import net.minecraft.entity.passive.AnimalEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -17,16 +18,16 @@ import org.notionsmp.twistmycraft.challenge.ChallengeTiming;
 
 import java.util.List;
 
-@ChallengeDefinition(id = "animal_vanish", name = "Now You See Me", mode = ChallengeMode.SERVER, timing = ChallengeTiming.TIMED, durationSeconds = 120)
-public class AnimalVanishChallenge extends Challenge {
+@ChallengeDefinition(id = "mob_vanish", name = "Now You See Me", mode = ChallengeMode.SERVER, timing = ChallengeTiming.TIMED, durationSeconds = 120)
+public class MobVanishChallenge extends Challenge {
     @Override
     public void onServerTick(ChallengeServerContext context, ChallengeInstance instance) {
         for (ServerPlayerEntity player : context.getPlayers()) {
-            clearAnimals(player);
+            clearMobs(player);
         }
     }
 
-    private void clearAnimals(ServerPlayerEntity player) {
+    private void clearMobs(ServerPlayerEntity player) {
         ServerWorld world = player.getServerWorld();
         Box area = player.getBoundingBox().expand(2.5, 2.5, 2.5);
         List<Entity> entities = world.getEntities(player, area, this::shouldVanish);
@@ -48,6 +49,6 @@ public class AnimalVanishChallenge extends Challenge {
     }
 
     private boolean shouldVanish(Entity entity) {
-        return entity instanceof AnimalEntity || entity instanceof AmbientEntity || entity instanceof WaterCreatureEntity;
+        return !(entity instanceof PlayerEntity || entity instanceof EnderDragonEntity);
     }
 }

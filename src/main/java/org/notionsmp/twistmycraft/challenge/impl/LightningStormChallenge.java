@@ -13,7 +13,7 @@ import org.notionsmp.twistmycraft.challenge.ChallengeMode;
 import org.notionsmp.twistmycraft.challenge.ChallengeServerContext;
 import org.notionsmp.twistmycraft.challenge.ChallengeTiming;
 
-@ChallengeDefinition(id = "lightning_storm", name = "Lightning Storm", mode = ChallengeMode.SERVER, timing = ChallengeTiming.TIMED, durationSeconds = 30)
+@ChallengeDefinition(id = "lightning_storm", name = "Lightning Storm", mode = ChallengeMode.SERVER, timing = ChallengeTiming.TIMED, durationSeconds = 15)
 public class LightningStormChallenge extends Challenge {
     @Override
     public void onServerStart(ChallengeServerContext context, ChallengeInstance instance) {
@@ -33,7 +33,7 @@ public class LightningStormChallenge extends Challenge {
             spawn(player);
         }
 
-        instance.putData("tick_delay", 39);
+        instance.putData("tick_delay", 99);
     }
 
     private void spawn(ServerPlayerEntity player) {

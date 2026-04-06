@@ -2,7 +2,7 @@ package org.notionsmp.twistmycraft.challenge.impl;
 
 import org.notionsmp.twistmycraft.challenge.*;
 
-@ChallengeDefinition(id = "screensaver", name = "Screensaver", mode = ChallengeMode.CLIENT, timing = ChallengeTiming.TIMED, durationSeconds = 120)
+@ChallengeDefinition(id = "screensaver", name = "Screensaver", mode = ChallengeMode.CLIENT, timing = ChallengeTiming.TIMED, durationSeconds = 45)
 public class ScreensaverChallenge extends Challenge {
     private static final String X_KEY = "x";
     private static final String Y_KEY = "y";
