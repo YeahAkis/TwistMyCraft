@@ -15,9 +15,9 @@ public class ColorUtil {
         int g2 = (color2 >> 8) & 0xFF;
         int b2 = color2 & 0xFF;
 
-        int r = (int)(r1 + (r2 - r1) * progress);
-        int g = (int)(g1 + (g2 - g1) * progress);
-        int b = (int)(b1 + (b2 - b1) * progress);
+        int r = (int) (r1 + (r2 - r1) * progress);
+        int g = (int) (g1 + (g2 - g1) * progress);
+        int b = (int) (b1 + (b2 - b1) * progress);
 
         return (r << 16) | (g << 8) | b;
     }

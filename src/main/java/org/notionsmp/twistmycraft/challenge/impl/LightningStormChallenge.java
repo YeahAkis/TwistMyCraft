@@ -6,12 +6,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Heightmap;
-import org.notionsmp.twistmycraft.challenge.Challenge;
-import org.notionsmp.twistmycraft.challenge.ChallengeDefinition;
-import org.notionsmp.twistmycraft.challenge.ChallengeInstance;
-import org.notionsmp.twistmycraft.challenge.ChallengeMode;
-import org.notionsmp.twistmycraft.challenge.ChallengeServerContext;
-import org.notionsmp.twistmycraft.challenge.ChallengeTiming;
+import org.notionsmp.twistmycraft.challenge.*;
 
 @ChallengeDefinition(id = "lightning_storm", name = "Lightning Storm", mode = ChallengeMode.SERVER, timing = ChallengeTiming.TIMED, durationSeconds = 15)
 public class LightningStormChallenge extends Challenge {

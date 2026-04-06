@@ -47,5 +47,6 @@ public class ClientChatState {
         return a;
     }
 
-    public record ChatMessage(String name, String message, int color, boolean isMod, long createdAtMs) {}
+    public record ChatMessage(String name, String message, int color, boolean isMod, long createdAtMs) {
+    }
 }

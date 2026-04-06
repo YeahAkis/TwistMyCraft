@@ -18,8 +18,8 @@ import java.util.Set;
 public class YouTubeChatClient extends ChatCommandHandler {
     private final String videoId;
     private final String apiKey;
-    private String liveChatId;
     private final Set<String> seen = new HashSet<>();
+    private String liveChatId;
 
     public YouTubeChatClient(String videoId, MinecraftServer server, String apiKey) {
         super(server);
@@ -35,7 +35,8 @@ public class YouTubeChatClient extends ChatCommandHandler {
                 poll();
                 Thread.sleep(3000);
             }
-        } catch (Exception ignored) {}
+        } catch (Exception ignored) {
+        }
     }
 
     private void resolveLiveChatId() throws Exception {

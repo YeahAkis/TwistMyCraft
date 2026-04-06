@@ -14,7 +14,7 @@ public class KeyboardInputMixin {
     private void invertMovement(boolean slowDown, CallbackInfo ci) {
         if (!ClientChallengeState.invertMovement()) return;
 
-        KeyboardInput self = (KeyboardInput)(Object)this;
+        KeyboardInput self = (KeyboardInput) (Object) this;
 
         self.movementForward *= -1.0F;
         self.movementSideways *= -1.0F;

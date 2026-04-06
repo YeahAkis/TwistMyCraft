@@ -12,6 +12,7 @@ import java.util.List;
 public interface ScreenAccessor {
     @Accessor("buttons")
     List<AbstractButtonWidget> getButtons();
+
     @Accessor("client")
     MinecraftClient getClient();
 }

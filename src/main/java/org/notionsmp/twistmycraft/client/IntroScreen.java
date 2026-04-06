@@ -6,8 +6,8 @@ import net.minecraft.text.LiteralText;
 import org.notionsmp.twistmycraft.util.ColorUtil;
 
 public class IntroScreen extends Screen {
-    private int ticks = 0;
     private static final int MAX_TICKS = 240;
+    private int ticks = 0;
 
     public IntroScreen() {
         super(new LiteralText("Intro"));

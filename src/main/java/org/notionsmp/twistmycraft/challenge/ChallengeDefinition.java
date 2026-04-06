@@ -9,8 +9,12 @@ import java.lang.annotation.Target;
 @Target(ElementType.TYPE)
 public @interface ChallengeDefinition {
     String id();
+
     String name();
+
     ChallengeMode mode();
+
     ChallengeTiming timing();
+
     int durationSeconds() default 0;
 }

@@ -14,9 +14,9 @@ import java.util.Random;
 
 public class MidasTouchManager {
 
-    static List<Block> dontReplace = List.of(Blocks.AIR, Blocks.END_PORTAL_FRAME, Blocks.END_PORTAL, Blocks.NETHER_PORTAL, Blocks.BEDROCK);
     private static final Random RANDOM = new Random();
     private static final double chancePercent = 40;
+    static List<Block> dontReplace = List.of(Blocks.AIR, Blocks.END_PORTAL_FRAME, Blocks.END_PORTAL, Blocks.NETHER_PORTAL, Blocks.BEDROCK);
 
     public static void applyMidasTouch(ServerPlayerEntity player) {
         World world = player.world;
@@ -25,7 +25,7 @@ public class MidasTouchManager {
         int size = 5;
         int gradientSize = 2;
 
-        int fullSize=size+gradientSize;
+        int fullSize = size + gradientSize;
 
         for (int x = -fullSize; x <= fullSize; x++) {
             for (int y = -fullSize; y <= fullSize; y++) {
@@ -54,7 +54,7 @@ public class MidasTouchManager {
         for (int slot = 0; slot < inventory.size(); slot++) {
             ItemStack stack = inventory.getStack(slot);
             if (!stack.isEmpty() && isToolOrArmor(stack)) {
-                if (RANDOM.nextFloat() < chancePercent/100) {
+                if (RANDOM.nextFloat() < chancePercent / 100) {
                     Item item = stack.getItem();
                     Item goldenItem = getGoldenEquivalent(item);
                     if (goldenItem != null) {
@@ -81,10 +81,14 @@ public class MidasTouchManager {
 
         if (item instanceof ArmorItem armorItem) {
             switch (armorItem.getSlotType()) {
-                case HEAD: return Items.GOLDEN_HELMET;
-                case CHEST: return Items.GOLDEN_CHESTPLATE;
-                case LEGS: return Items.GOLDEN_LEGGINGS;
-                case FEET: return Items.GOLDEN_BOOTS;
+                case HEAD:
+                    return Items.GOLDEN_HELMET;
+                case CHEST:
+                    return Items.GOLDEN_CHESTPLATE;
+                case LEGS:
+                    return Items.GOLDEN_LEGGINGS;
+                case FEET:
+                    return Items.GOLDEN_BOOTS;
             }
         }
 
@@ -97,7 +101,7 @@ public class MidasTouchManager {
         for (EquipmentSlot slot : armorSlots) {
             ItemStack armor = player.getEquippedStack(slot);
             if (!armor.isEmpty() && armor.getItem() instanceof ArmorItem) {
-                if (RANDOM.nextFloat() < chancePercent/100) {
+                if (RANDOM.nextFloat() < chancePercent / 100) {
                     Item goldenItem = getGoldenEquivalent(armor.getItem());
                     if (goldenItem != null) {
                         player.equipStack(slot, new ItemStack(goldenItem, armor.getCount()));

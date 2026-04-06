@@ -13,9 +13,9 @@ import java.util.stream.Stream;
 
 public final class ChallengeRegistry {
     private static final Map<String, Challenge> CHALLENGES = new LinkedHashMap<>();
-    private static boolean initialized;
     private static final String ROOT_PACKAGE = "org.notionsmp.twistmycraft.challenge";
     private static final String ROOT_PATH = ROOT_PACKAGE.replace('.', '/');
+    private static boolean initialized;
 
     private ChallengeRegistry() {
     }

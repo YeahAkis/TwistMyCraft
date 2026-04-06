@@ -18,6 +18,14 @@ public abstract class CageChallenge extends SpawnChallenge {
         this.height = height;
     }
 
+    private static void clearDropPath(ServerWorld world, BlockPos center, int height) {
+        int startY = center.getY();
+        int endY = center.getY() + height;
+        for (int y = startY; y <= endY; y++) {
+            world.setBlockState(new BlockPos(center.getX(), y, center.getZ()), Blocks.AIR.getDefaultState());
+        }
+    }
+
     @Override
     protected final void spawn(ServerPlayerEntity player) {
         ServerWorld world = player.getServerWorld();
@@ -57,13 +65,5 @@ public abstract class CageChallenge extends SpawnChallenge {
 
     protected BlockState getBlockState() {
         return block.getDefaultState();
-    }
-
-    private static void clearDropPath(ServerWorld world, BlockPos center, int height) {
-        int startY = center.getY();
-        int endY = center.getY() + height;
-        for (int y = startY; y <= endY; y++) {
-            world.setBlockState(new BlockPos(center.getX(), y, center.getZ()), Blocks.AIR.getDefaultState());
-        }
     }
 }

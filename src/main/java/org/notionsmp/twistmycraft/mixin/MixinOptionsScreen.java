@@ -20,7 +20,7 @@ public class MixinOptionsScreen {
 
     @Inject(method = "init()V", at = @At("RETURN"))
     private void disableButtons(CallbackInfo ci) {
-        OptionsScreen self = (OptionsScreen)(Object)this;
+        OptionsScreen self = (OptionsScreen) (Object) this;
         ((ScreenInvoker) self).invokeAddButton(
                 new ButtonWidget(
                         0,
@@ -34,7 +34,7 @@ public class MixinOptionsScreen {
                 )
         );
 
-        ScreenAccessor accessor = (ScreenAccessor)(Object)this;
+        ScreenAccessor accessor = (ScreenAccessor) (Object) this;
         for (AbstractButtonWidget widget : accessor.getButtons()) {
             String text = widget.getMessage().getString().toLowerCase();
 
@@ -56,16 +56,14 @@ public class MixinOptionsScreen {
                     if (ClientChallengeState.lockLanguageOptions() && key.contains("language")) {
                         b.active = false;
                     }
-                }
-                else if (ClientChallengeState.lockControls() && (text.contains("controls") || text.contains("key"))) {
+                } else if (ClientChallengeState.lockControls() && (text.contains("controls") || text.contains("key"))) {
                     b.active = false;
                 }
 
                 if (ClientChallengeState.lockMouseOptions() && text.contains("mouse")) {
                     b.active = false;
                 }
-            }
-            else if (widget instanceof SliderWidget) {
+            } else if (widget instanceof SliderWidget) {
                 SliderWidget slider = (SliderWidget) widget;
                 if (ClientChallengeState.lockFov() && text.contains("fov")) {
                     slider.active = false;

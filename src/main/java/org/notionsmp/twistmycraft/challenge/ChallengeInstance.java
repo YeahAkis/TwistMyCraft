@@ -7,8 +7,8 @@ public class ChallengeInstance {
     private final long token;
     private final Challenge challenge;
     private final int totalTicks;
-    private int remainingTicks;
     private final Map<String, Object> data = new HashMap<>();
+    private int remainingTicks;
 
     public ChallengeInstance(long token, Challenge challenge, int totalTicks, int remainingTicks) {
         this.token = token;

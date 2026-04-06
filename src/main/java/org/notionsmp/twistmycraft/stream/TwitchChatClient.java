@@ -64,7 +64,8 @@ public class TwitchChatClient extends ChatCommandHandler {
                     handleMessage(msg);
                 }
             }
-        } catch (Exception ignored) {}
+        } catch (Exception ignored) {
+        }
     }
 
     private void broadcastToClient(String name, String msg, int color, boolean isMod) {

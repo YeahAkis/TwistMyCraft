@@ -2,19 +2,12 @@ package org.notionsmp.twistmycraft.challenge.impl;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.boss.dragon.EnderDragonEntity;
-import net.minecraft.entity.mob.AmbientEntity;
-import net.minecraft.entity.mob.WaterCreatureEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Box;
-import org.notionsmp.twistmycraft.challenge.Challenge;
-import org.notionsmp.twistmycraft.challenge.ChallengeDefinition;
-import org.notionsmp.twistmycraft.challenge.ChallengeInstance;
-import org.notionsmp.twistmycraft.challenge.ChallengeMode;
-import org.notionsmp.twistmycraft.challenge.ChallengeServerContext;
-import org.notionsmp.twistmycraft.challenge.ChallengeTiming;
+import org.notionsmp.twistmycraft.challenge.*;
 
 import java.util.List;
 

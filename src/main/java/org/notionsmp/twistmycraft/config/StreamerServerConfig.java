@@ -9,10 +9,9 @@ import java.io.FileReader;
 import java.io.FileWriter;
 
 public class StreamerServerConfig {
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     public boolean enableStreamerMode = false;
     public String youtubeApiKey = "";
-
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     public static StreamerServerConfig load() {
         try {

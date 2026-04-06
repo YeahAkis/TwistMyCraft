@@ -10,7 +10,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ClientPlayerEntity.class)
 public class MixinClientPlayerEntity {
-    @Shadow private boolean autoJumpEnabled;
+    @Shadow
+    private boolean autoJumpEnabled;
 
     @Inject(method = "tickMovement", at = @At("HEAD"))
     private void disableAutoJumpIfNoJump(CallbackInfo ci) {

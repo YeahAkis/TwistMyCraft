@@ -9,15 +9,9 @@ import java.io.FileReader;
 import java.io.FileWriter;
 
 public class StreamerClientConfig {
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     public Platform platform = Platform.TWITCH;
     public String streamId = "";
-
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-
-    public enum Platform {
-        TWITCH,
-        YOUTUBE
-    }
 
     public static StreamerClientConfig load() {
         try {
@@ -35,6 +29,21 @@ public class StreamerClientConfig {
         } catch (Exception e) {
             e.printStackTrace(); // Add logging
             return new StreamerClientConfig();
+        }
+    }
+
+    private static void save(StreamerClientConfig config, File file) {
+        try {
+            File parent = file.getParentFile();
+            if (!parent.exists()) {
+                parent.mkdirs();
+            }
+
+            FileWriter writer = new FileWriter(file);
+            GSON.toJson(config, writer);
+            writer.close();
+        } catch (Exception e) {
+            e.printStackTrace();
         }
     }
 
@@ -56,18 +65,8 @@ public class StreamerClientConfig {
         }
     }
 
-    private static void save(StreamerClientConfig config, File file) {
-        try {
-            File parent = file.getParentFile();
-            if (!parent.exists()) {
-                parent.mkdirs();
-            }
-
-            FileWriter writer = new FileWriter(file);
-            GSON.toJson(config, writer);
-            writer.close();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+    public enum Platform {
+        TWITCH,
+        YOUTUBE
     }
 }

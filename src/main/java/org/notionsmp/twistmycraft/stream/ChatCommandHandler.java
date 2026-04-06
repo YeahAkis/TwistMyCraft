@@ -17,13 +17,10 @@ import java.util.UUID;
 
 public abstract class ChatCommandHandler extends Thread {
     protected static final boolean DEBUG = Boolean.getBoolean("twistmycraft.debug");
-
-    protected final MinecraftServer server;
-
     private static final double JUMP_LAUNCH_DELAY = 120.0;
     private static final double DIAMOND_DELAY = 60.0;
     private static final double EXPLODE_DELAY = 300.0;
-
+    protected final MinecraftServer server;
     private final Map<CooldownType, Long> cooldowns = new EnumMap<>(CooldownType.class);
 
     protected ChatCommandHandler(MinecraftServer server) {

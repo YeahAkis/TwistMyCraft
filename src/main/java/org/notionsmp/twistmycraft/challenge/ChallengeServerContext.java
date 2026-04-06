@@ -8,7 +8,10 @@ import java.util.Random;
 
 public interface ChallengeServerContext {
     MinecraftServer getServer();
+
     Collection<ServerPlayerEntity> getPlayers();
+
     Random getRandom();
+
     boolean hasActiveChallenge(String challengeId);
 }
