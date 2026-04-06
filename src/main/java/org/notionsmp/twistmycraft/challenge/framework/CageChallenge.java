@@ -28,7 +28,7 @@ public abstract class CageChallenge extends SpawnChallenge {
 
     @Override
     protected final void spawn(ServerPlayerEntity player) {
-        ServerWorld world = player.getServerWorld();
+        ServerWorld world = player.getWorld();
         BlockPos center = player.getBlockPos();
         BlockPos floor = center.down();
         BlockPos roof = center.up(3);

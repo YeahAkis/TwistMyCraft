@@ -1,19 +1,17 @@
 package org.notionsmp.twistmycraft.stream;
 
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.mob.CreeperEntity;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.MessageType;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
 
 import java.util.EnumMap;
 import java.util.Map;
-import java.util.UUID;
 
 public abstract class ChatCommandHandler extends Thread {
     protected static final boolean DEBUG = Boolean.getBoolean("twistmycraft.debug");
@@ -52,11 +50,7 @@ public abstract class ChatCommandHandler extends Thread {
 
                 if (remaining > 0) {
                     if (DEBUG) {
-                        server.getPlayerManager().broadcastChatMessage(
-                                new LiteralText("[Stream Chat] " + command + " (" + String.format("%.1f", remaining) + "s left)"),
-                                MessageType.CHAT,
-                                UUID.randomUUID()
-                        );
+                        server.getPlayerManager().broadcast(Text.literal("[Stream Chat] " + command + " (" + String.format("%.1f", remaining) + "s left)"), false);
                     }
                     return;
                 }
@@ -65,21 +59,20 @@ public abstract class ChatCommandHandler extends Thread {
             }
 
             if (DEBUG) {
-                server.getPlayerManager().broadcastChatMessage(
-                        new LiteralText("[Stream Chat] " + command),
-                        MessageType.CHAT,
-                        UUID.randomUUID()
-                );
+                server.getPlayerManager().broadcast(Text.literal("[Stream Chat] " + command), false);
             }
 
             for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
                 switch (command) {
-                    case "gold" -> p.giveItemStack(
-                            new ItemStack(Items.GOLD_INGOT).setCustomName(new LiteralText("Gift from Chat"))
-                    );
+                    case "gold" -> {
+                        ItemStack stack = new ItemStack(Items.GOLD_INGOT);
+                        stack.set(DataComponentTypes.CUSTOM_NAME, Text.literal("Gift from Chat"));
+                        p.giveItemStack(stack);
+                    }
                     case "tax" -> {
-                        for (int i = 0; i < p.inventory.size(); i++) {
-                            ItemStack stack = p.inventory.getStack(i);
+                        var inv = p.getInventory();
+                        for (int i = 0; i < inv.size(); i++) {
+                            ItemStack stack = inv.getStack(i);
                             if (stack.getItem() == Items.GOLD_INGOT && stack.getCount() > 0) {
                                 stack.decrement(1);
                                 break;
@@ -88,7 +81,7 @@ public abstract class ChatCommandHandler extends Thread {
                     }
                     case "hurt" -> {
                         if (p.getHealth() - 1 >= 2) {
-                            p.damage(DamageSource.GENERIC, 1);
+                            p.damage(p.getWorld(), p.getDamageSources().generic(), 1.0F);
                         }
                     }
                     case "heal" -> {
@@ -98,24 +91,28 @@ public abstract class ChatCommandHandler extends Thread {
                     }
                     case "jump" -> {
                         p.addVelocity(0, 1.0, 0);
-                        p.velocityModified = true;
                     }
                     case "launch" -> {
                         p.addVelocity(0, 5.0, 0);
-                        p.velocityModified = true;
                     }
-                    case "diamond" -> p.giveItemStack(
-                            new ItemStack(Items.DIAMOND).setCustomName(new LiteralText("Gift from Chat"))
-                    );
-                    case "cobble", "cobblestone" -> p.giveItemStack(
-                            new ItemStack(Items.COBBLESTONE, 64).setCustomName(new LiteralText("Gift from Chat"))
-                    );
-                    case "enderpearl" -> p.giveItemStack(
-                            new ItemStack(Items.ENDER_PEARL).setCustomName(new LiteralText("Gift from Chat"))
-                    );
+                    case "diamond" -> {
+                        ItemStack stack = new ItemStack(Items.DIAMOND);
+                        stack.set(DataComponentTypes.CUSTOM_NAME, Text.literal("Gift from Chat"));
+                        p.giveItemStack(stack);
+                    }
+                    case "cobble", "cobblestone" -> {
+                        ItemStack stack = new ItemStack(Items.COBBLESTONE, 64);
+                        stack.set(DataComponentTypes.CUSTOM_NAME, Text.literal("Gift from Chat"));
+                        p.giveItemStack(stack);
+                    }
+                    case "enderpearl" -> {
+                        ItemStack stack = new ItemStack(Items.ENDER_PEARL);
+                        stack.set(DataComponentTypes.CUSTOM_NAME, Text.literal("Gift from Chat"));
+                        p.giveItemStack(stack);
+                    }
                     case "xp" -> p.addExperience(50);
                     case "explode" -> {
-                        CreeperEntity creeper = EntityType.CREEPER.create(p.getEntityWorld());
+                        CreeperEntity creeper = EntityType.CREEPER.create(p.getWorld(), SpawnReason.TRIGGERED);
                         if (creeper == null) return;
 
                         creeper.refreshPositionAndAngles(
@@ -126,17 +123,12 @@ public abstract class ChatCommandHandler extends Thread {
                                 0.0F
                         );
 
-                        creeper.setIgnited();
+                        creeper.ignite();
+                        creeper.setFuseSpeed(1);
 
-                        CompoundTag tag = new CompoundTag();
-                        creeper.writeCustomDataToTag(tag);
-                        tag.putByte("ExplosionRadius", (byte) 1);
-                        tag.putInt("Fuse", 1);
-                        creeper.readCustomDataFromTag(tag);
-
-                        p.getEntityWorld().spawnEntity(creeper);
+                        p.getWorld().spawnEntity(creeper);
                     }
-                    case "randomtp" -> p.teleport(
+                    case "randomtp" -> p.requestTeleport(
                             p.getX() + (Math.random() * 20 - 10),
                             p.getY(),
                             p.getZ() + (Math.random() * 20 - 10)

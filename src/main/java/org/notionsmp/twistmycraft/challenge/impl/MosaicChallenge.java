@@ -7,6 +7,6 @@ import org.notionsmp.twistmycraft.challenge.*;
 public class MosaicChallenge extends ShaderChallenge {
     @Override
     protected Identifier getShaderId(ChallengeInstance instance) {
-        return new Identifier("twistmycraft", "shaders/post/mosaic.json");
+        return Identifier.of("twistmycraft", "mosaic");
     }
 }

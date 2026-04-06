@@ -32,6 +32,6 @@ public class MegaInvertChallenge extends ShaderChallenge {
 
     @Override
     protected Identifier getShaderId(ChallengeInstance instance) {
-        return new Identifier("minecraft", "shaders/post/invert.json");
+        return Identifier.of("minecraft", "invert");
     }
 }

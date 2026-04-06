@@ -2,7 +2,7 @@ package org.notionsmp.twistmycraft.mixin;
 
 import net.minecraft.client.Keyboard;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.options.KeyBinding;
+import net.minecraft.client.option.KeyBinding;
 import org.lwjgl.glfw.GLFW;
 import org.notionsmp.twistmycraft.client.ClientChallengeState;
 import org.spongepowered.asm.mixin.Final;
@@ -23,7 +23,7 @@ public class MixinKeyboard {
         if (window != this.client.getWindow().getHandle()) return;
 
         if (ClientChallengeState.preventJump() && this.client.currentScreen == null) {
-            KeyBinding jumpKey = this.client.options.keyJump;
+            KeyBinding jumpKey = this.client.options.jumpKey;
             if (jumpKey.matchesKey(key, scancode)) {
                 if (action == GLFW.GLFW_PRESS || action == GLFW.GLFW_REPEAT) {
                     if (jumpKey.isPressed()) {

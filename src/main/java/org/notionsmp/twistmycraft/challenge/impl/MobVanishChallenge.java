@@ -21,9 +21,9 @@ public class MobVanishChallenge extends Challenge {
     }
 
     private void clearMobs(ServerPlayerEntity player) {
-        ServerWorld world = player.getServerWorld();
+        ServerWorld world = player.getWorld();
         Box area = player.getBoundingBox().expand(2.5, 2.5, 2.5);
-        List<Entity> entities = world.getEntities(player, area, this::shouldVanish);
+        List<Entity> entities = world.getOtherEntities(player, area, this::shouldVanish);
 
         for (Entity entity : entities) {
             world.spawnParticles(
@@ -37,7 +37,7 @@ public class MobVanishChallenge extends Challenge {
                     0.25,
                     0.01
             );
-            entity.remove();
+            entity.discard();
         }
     }
 

@@ -2,6 +2,7 @@ package org.notionsmp.twistmycraft.challenge.impl;
 
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LightningEntity;
+import net.minecraft.entity.SpawnReason;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -32,12 +33,12 @@ public class LightningStormChallenge extends Challenge {
     }
 
     private void spawn(ServerPlayerEntity player) {
-        ServerWorld world = player.getServerWorld();
+        ServerWorld world = player.getWorld();
         int offsetX = player.getRandom().nextInt(13) - 6;
         int offsetZ = player.getRandom().nextInt(13) - 6;
         BlockPos strikePos = world.getTopPosition(Heightmap.Type.MOTION_BLOCKING, player.getBlockPos().add(offsetX, 0, offsetZ));
 
-        LightningEntity lightning = EntityType.LIGHTNING_BOLT.create(world);
+        LightningEntity lightning = EntityType.LIGHTNING_BOLT.create(world, SpawnReason.TRIGGERED);
         if (lightning == null) {
             return;
         }

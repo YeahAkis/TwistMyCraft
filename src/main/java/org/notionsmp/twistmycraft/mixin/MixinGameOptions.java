@@ -1,6 +1,6 @@
 package org.notionsmp.twistmycraft.mixin;
 
-import net.minecraft.client.options.GameOptions;
+import net.minecraft.client.option.GameOptions;
 import org.notionsmp.twistmycraft.client.ClientChallengeState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

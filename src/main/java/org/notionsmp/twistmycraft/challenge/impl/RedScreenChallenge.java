@@ -7,6 +7,6 @@ import org.notionsmp.twistmycraft.challenge.*;
 public class RedScreenChallenge extends ShaderChallenge {
     @Override
     protected Identifier getShaderId(ChallengeInstance instance) {
-        return new Identifier("twistmycraft", "shaders/post/red.json");
+        return Identifier.of("twistmycraft", "red");
     }
 }

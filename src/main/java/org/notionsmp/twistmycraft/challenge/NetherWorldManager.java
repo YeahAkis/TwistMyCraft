@@ -1,22 +1,27 @@
 package org.notionsmp.twistmycraft.challenge;
 
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.network.packet.s2c.play.ChunkDataS2CPacket;
+import net.minecraft.network.packet.s2c.play.ChunkBiomeDataS2CPacket;
+import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.Biomes;
-import net.minecraft.world.biome.source.BiomeArray;
+import net.minecraft.world.biome.BiomeKeys;
+import net.minecraft.world.chunk.ChunkSection;
+import net.minecraft.world.chunk.PalettedContainer;
 import net.minecraft.world.chunk.WorldChunk;
-import org.notionsmp.twistmycraft.mixin.accessor.BiomeArrayAccessor;
-import org.notionsmp.twistmycraft.mixin.invoker.WorldInvoker;
+import net.minecraft.world.World;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 public class NetherWorldManager {
@@ -25,7 +30,7 @@ public class NetherWorldManager {
     private static final int FLAGS = 18;
 
     public static void apply(ServerPlayerEntity player) {
-        World world = player.world;
+        ServerWorld world = player.getWorld();
         BlockPos origin = player.getBlockPos();
 
         boolean warped = RANDOM.nextBoolean();
@@ -46,11 +51,12 @@ public class NetherWorldManager {
                     if (d > max) continue;
                     if (d > size && !RANDOM.nextBoolean()) continue;
 
-                    Block block = world.getBlockState(pos).getBlock();
+                    BlockState state = world.getBlockState(pos);
+                    Block block = state.getBlock();
 
                     if (block == Blocks.WATER || block == Blocks.SEAGRASS || block == Blocks.KELP) {
                         water.add(pos);
-                    } else if (isFlora(block)) {
+                    } else if (isFlora(state)) {
                         flora.add(pos);
                     } else {
                         transformTerrain(world, pos, warped);
@@ -71,15 +77,20 @@ public class NetherWorldManager {
             world.setBlockState(pos, Blocks.LAVA.getDefaultState(), FLAGS);
         }
 
-        setBiomeCube((ServerWorld) world, player, origin, max,
-                warped ? Biomes.WARPED_FOREST : Biomes.CRIMSON_FOREST);
+        Registry<Biome> biomeRegistry = world.getRegistryManager().getOrThrow(RegistryKeys.BIOME);
+        RegistryEntry<Biome> biome = biomeRegistry
+                .getEntry((warped ? BiomeKeys.WARPED_FOREST : BiomeKeys.CRIMSON_FOREST).getValue())
+                .orElse(null);
+        if (biome != null) {
+            setBiomeCube(world, player, origin, max, biome);
+        }
     }
 
-    private static boolean isFlora(Block block) {
-        return block == Blocks.GRASS
-                || block == Blocks.TALL_GRASS
-                || block.isIn(BlockTags.LEAVES)
-                || block.isIn(BlockTags.FLOWERS);
+    private static boolean isFlora(BlockState state) {
+        return state.getBlock() == Blocks.SHORT_GRASS
+                || state.getBlock() == Blocks.TALL_GRASS
+                || state.isIn(BlockTags.LEAVES)
+                || state.isIn(BlockTags.FLOWERS);
     }
 
     private static void transformTerrain(World world, BlockPos pos, boolean warped) {
@@ -93,7 +104,7 @@ public class NetherWorldManager {
             set(world, pos, Blocks.BLACKSTONE);
         } else if (block == Blocks.SAND || block == Blocks.RED_SAND) {
             set(world, pos, Blocks.SOUL_SAND);
-        } else if (block.isIn(BlockTags.LOGS)) {
+        } else if (world.getBlockState(pos).isIn(BlockTags.LOGS)) {
             set(world, pos, block.getTranslationKey().contains("stripped") ? (warped ? Blocks.STRIPPED_WARPED_STEM : Blocks.STRIPPED_CRIMSON_STEM) : (warped ? Blocks.WARPED_STEM : Blocks.CRIMSON_STEM));
         }
     }
@@ -101,7 +112,7 @@ public class NetherWorldManager {
     private static void transformFlora(World world, BlockPos pos, boolean warped) {
         Block block = world.getBlockState(pos).getBlock();
 
-        if (block == Blocks.GRASS) {
+        if (block == Blocks.SHORT_GRASS) {
             if (warped) {
                 int r = RANDOM.nextInt(3);
                 set(world, pos, r == 0 ? Blocks.WARPED_ROOTS :
@@ -118,7 +129,7 @@ public class NetherWorldManager {
             } else {
                 set(world, pos, Blocks.CRIMSON_ROOTS);
             }
-        } else if (block.isIn(BlockTags.LEAVES)) {
+        } else if (world.getBlockState(pos).isIn(BlockTags.LEAVES)) {
             set(world, pos, warped ? Blocks.WARPED_WART_BLOCK : Blocks.NETHER_WART_BLOCK);
         }
     }
@@ -126,7 +137,7 @@ public class NetherWorldManager {
     private static void placeTwistingVines2Tall(World world, BlockPos pos) {
         BlockPos up = pos.up();
 
-        if (!WorldInvoker.callIsValid(up) || !world.getBlockState(up).isAir()) {
+        if (!World.isValid(up) || !world.getBlockState(up).isAir()) {
             set(world, pos, Blocks.WARPED_ROOTS);
             return;
         }
@@ -139,9 +150,12 @@ public class NetherWorldManager {
         world.setBlockState(pos, block.getDefaultState(), FLAGS);
     }
 
-    private static void setBiomeCube(ServerWorld world, ServerPlayerEntity player, BlockPos origin, int radius, Biome biome) {
+    @SuppressWarnings("unchecked")
+    private static void setBiomeCube(ServerWorld world, ServerPlayerEntity player, BlockPos origin, int radius, RegistryEntry<Biome> biome) {
         int minX = origin.getX() - radius;
         int maxX = origin.getX() + radius;
+        int minY = origin.getY() - radius;
+        int maxY = origin.getY() + radius;
         int minZ = origin.getZ() - radius;
         int maxZ = origin.getZ() + radius;
 
@@ -150,37 +164,35 @@ public class NetherWorldManager {
         int minCellZ = Math.floorDiv(minZ, 4);
         int maxCellZ = Math.floorDiv(maxZ, 4);
 
-        int minChunkX = Math.floorDiv(minX, 16);
-        int maxChunkX = Math.floorDiv(maxX, 16);
-        int minChunkZ = Math.floorDiv(minZ, 16);
-        int maxChunkZ = Math.floorDiv(maxZ, 16);
+        int minSectionIndex = world.getSectionIndex(minY);
+        int maxSectionIndex = world.getSectionIndex(maxY);
 
+        Map<Long, WorldChunk> touched = new LinkedHashMap<>();
         for (int cellX = minCellX; cellX <= maxCellX; cellX++) {
             for (int cellZ = minCellZ; cellZ <= maxCellZ; cellZ++) {
-                int blockX = cellX << 2;
-                int blockZ = cellZ << 2;
+                int chunkX = Math.floorDiv(cellX, 4);
+                int chunkZ = Math.floorDiv(cellZ, 4);
 
-                WorldChunk chunk = world.getChunk(blockX >> 4, blockZ >> 4);
-                BiomeArray array = chunk.getBiomeArray();
+                WorldChunk chunk = world.getChunk(chunkX, chunkZ);
+                touched.put(chunk.getPos().toLong(), chunk);
 
-                int biomeX = cellX & 3;
-                int biomeZ = cellZ & 3;
+                int biomeX = Math.floorMod(cellX, 4);
+                int biomeZ = Math.floorMod(cellZ, 4);
 
-                Biome[] data = ((BiomeArrayAccessor) array).getData();
-                for (int biomeY = 0; biomeY < 64; biomeY++) {
-                    int index = (biomeY << 4) | (biomeZ << 2) | biomeX;
-                    data[index] = biome;
+                for (int sectionIndex = minSectionIndex; sectionIndex <= maxSectionIndex; sectionIndex++) {
+                    ChunkSection section = chunk.getSection(sectionIndex);
+                    PalettedContainer<RegistryEntry<Biome>> biomes = (PalettedContainer<RegistryEntry<Biome>>) section.getBiomeContainer();
+                    for (int biomeY = 0; biomeY < 4; biomeY++) {
+                        biomes.set(biomeX, biomeY, biomeZ, biome);
+                    }
                 }
 
-                chunk.setShouldSave(true);
+                chunk.markNeedsSaving();
             }
         }
 
-        for (int cx = minChunkX; cx <= maxChunkX; cx++) {
-            for (int cz = minChunkZ; cz <= maxChunkZ; cz++) {
-                WorldChunk chunk = world.getChunk(cx, cz);
-                player.networkHandler.sendPacket(new ChunkDataS2CPacket(chunk, 65535, false));
-            }
+        if (!touched.isEmpty()) {
+            player.networkHandler.sendPacket(ChunkBiomeDataS2CPacket.create(new ArrayList<>(touched.values())));
         }
     }
 }

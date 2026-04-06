@@ -7,6 +7,6 @@ import org.notionsmp.twistmycraft.challenge.*;
 public class OversaturateChallenge extends ShaderChallenge {
     @Override
     protected Identifier getShaderId(ChallengeInstance instance) {
-        return new Identifier("twistmycraft", "shaders/post/oversaturate.json");
+        return Identifier.of("twistmycraft", "oversaturate");
     }
 }

@@ -14,7 +14,7 @@ public class MixinClientPlayNetworkHandler {
     @Inject(method = "onGameJoin", at = @At("TAIL"))
     private void onGameJoin(GameJoinS2CPacket packet, CallbackInfo ci) {
         MinecraftClient.getInstance().execute(() -> {
-            MinecraftClient.getInstance().openScreen(new IntroScreen());
+            MinecraftClient.getInstance().setScreen(new IntroScreen());
         });
     }
 }

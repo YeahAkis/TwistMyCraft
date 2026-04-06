@@ -1,11 +1,9 @@
 package org.notionsmp.twistmycraft.stream;
 
-import io.netty.buffer.Unpooled;
-import net.fabricmc.fabric.api.network.ServerSidePacketRegistry;
-import net.minecraft.network.PacketByteBuf;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
-import org.notionsmp.twistmycraft.network.ModPackets;
+import org.notionsmp.twistmycraft.network.payload.ChatMessagePayload;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -70,13 +68,9 @@ public class TwitchChatClient extends ChatCommandHandler {
 
     private void broadcastToClient(String name, String msg, int color, boolean isMod) {
         server.execute(() -> {
-            PacketByteBuf buf = new PacketByteBuf(Unpooled.buffer());
-            buf.writeString(name);
-            buf.writeString(msg);
-            buf.writeInt(color);
-            buf.writeBoolean(isMod);
+            ChatMessagePayload payload = new ChatMessagePayload(name, msg, color, isMod);
             for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
-                ServerSidePacketRegistry.INSTANCE.sendToPlayer(p, ModPackets.CHAT_MESSAGE, buf);
+                ServerPlayNetworking.send(p, payload);
             }
         });
     }

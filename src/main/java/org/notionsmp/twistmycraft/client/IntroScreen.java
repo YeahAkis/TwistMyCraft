@@ -1,8 +1,8 @@
 package org.notionsmp.twistmycraft.client;
 
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.text.LiteralText;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.text.Text;
 import org.notionsmp.twistmycraft.util.ColorUtil;
 
 public class IntroScreen extends Screen {
@@ -10,122 +10,62 @@ public class IntroScreen extends Screen {
     private int ticks = 0;
 
     public IntroScreen() {
-        super(new LiteralText("Intro"));
+        super(Text.literal("Intro"));
     }
 
     @Override
-    public void render(MatrixStack matrices, int mouseX, int mouseY, float delta) {
-        fill(matrices, 0, 0, this.width, this.height, 0xFF000000);
+    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+        context.fill(0, 0, this.width, this.height, 0xFF000000);
 
-        matrices.push();
-        float titleScale = 4f;
-        matrices.translate(this.width / 2f, 20, 0);
-        matrices.scale(titleScale, titleScale, 1.0f);
-        drawCenteredString(matrices, this.textRenderer, "Twist My Craft", 0, 0, 0xFFFFD700);
-        matrices.pop();
+        var matrices = context.getMatrices();
+        matrices.pushMatrix();
+        matrices.translate(this.width / 2f, 20f);
+        matrices.scale(4f, 4f);
+        context.drawCenteredTextWithShadow(this.textRenderer, Text.literal("Twist My Craft"), 0, 0, 0xFFFFD700);
+        matrices.popMatrix();
 
-        drawCenteredString(matrices, this.textRenderer, "Made by YeahAkis_", this.width / 2, 60, 0xFFB3B3B3);
+        context.drawCenteredTextWithShadow(this.textRenderer, Text.literal("Made by YeahAkis_"), this.width / 2, 60, 0xFFB3B3B3);
 
-        int flashingLightsColor = ColorUtil.getSineWaveColor(0xFF0000, 0xFFBB00, 10);
-        drawCenteredString(
-                matrices,
-                this.textRenderer,
-                "FLASHING LIGHTS",
-                this.width / 2,
-                80,
-                flashingLightsColor
-        );
+        int flashingLightsColor = ColorUtil.getSineWaveColor(0xFFFF0000, 0xFFFFBB00, 10);
+        context.drawCenteredTextWithShadow(this.textRenderer, Text.literal("FLASHING LIGHTS"), this.width / 2, 80, flashingLightsColor);
 
         int centerY = this.height / 2 - 10;
-        drawCenteredString(
-                matrices,
-                this.textRenderer,
-                "Every couple of minutes, a random twist occurs.",
-                this.width / 2,
-                centerY - 10,
-                0xFFFFFFFF
-        );
+        context.drawCenteredTextWithShadow(this.textRenderer, Text.literal("Every couple of minutes, a random twist occurs."), this.width / 2, centerY - 10, 0xFFFFFFFF);
 
+        matrices.pushMatrix();
+        matrices.translate(this.width / 2f, (float) centerY);
+        matrices.scale(0.5f, 0.5f);
+        context.drawCenteredTextWithShadow(this.textRenderer, Text.literal("(configurable before making the world using gamerules)"), 0, 0, 0xFF888888);
+        matrices.popMatrix();
 
-        matrices.push();
-        float smallerScale = 0.5f;
-        matrices.translate(this.width / 2f, centerY, 0);
-        matrices.scale(smallerScale, smallerScale, 1.0f);
-        drawCenteredString(
-                matrices,
-                this.textRenderer,
-                "(configurable before making the world using gamerules)",
-                0,
-                0,
-                0xFF888888
-        );
-        matrices.pop();
+        context.drawCenteredTextWithShadow(this.textRenderer, Text.literal("Each twist changes the game,"), this.width / 2, centerY + 14, 0xFFFFFFFF);
+        context.drawCenteredTextWithShadow(this.textRenderer, Text.literal("making it more fun and harder (or easier)."), this.width / 2, centerY + 26, 0xFFFFFFFF);
+        context.drawCenteredTextWithShadow(this.textRenderer, Text.literal("No run is the same."), this.width / 2, centerY + 48, 0xFFFFFFFF);
 
-        drawCenteredString(
-                matrices,
-                this.textRenderer,
-                "Each twist changes the game,",
-                this.width / 2,
-                centerY + 14,
-                0xFFFFFFFF
-        );
+        matrices.pushMatrix();
+        matrices.translate(this.width / 2f, (centerY + 58f));
+        matrices.scale(0.5f, 0.5f);
+        context.drawCenteredTextWithShadow(this.textRenderer, Text.literal("(Unless you get lucky)"), 0, 0, 0xFF888888);
+        matrices.popMatrix();
 
-        drawCenteredString(
-                matrices,
-                this.textRenderer,
-                "making it more fun and harder (or easier).",
-                this.width / 2,
-                centerY + 26,
-                0xFFFFFFFF
-        );
+        int animatedColor = ColorUtil.getSineWaveColor(0xFFFFFFFF, 0x00000000, 20);
+        context.drawCenteredTextWithShadow(this.textRenderer, Text.literal("Press Enter to skip"), this.width / 2, this.height - 40, animatedColor);
 
-        drawCenteredString(
-                matrices,
-                this.textRenderer,
-                "No run is the same.",
-                this.width / 2,
-                centerY + 48,
-                0xFFFFFFFF
-        );
-
-        matrices.push();
-        matrices.translate(this.width / 2f, centerY + 58, 0);
-        matrices.scale(smallerScale, smallerScale, 1.0f);
-        drawCenteredString(
-                matrices,
-                this.textRenderer,
-                "(Unless you get lucky)",
-                0,
-                0,
-                0xFF888888
-        );
-        matrices.pop();
-
-        int animatedColor = ColorUtil.getSineWaveColor(0xFFFFFF, 0x000000, 20);
-        drawCenteredString(
-                matrices,
-                this.textRenderer,
-                "Press Enter to skip",
-                this.width / 2,
-                this.height - 40,
-                animatedColor
-        );
-
-        super.render(matrices, mouseX, mouseY, delta);
+        super.render(context, mouseX, mouseY, delta);
     }
 
     @Override
     public void tick() {
         ticks++;
         if (ticks >= MAX_TICKS) {
-            this.onClose();
+            this.close();
         }
     }
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (keyCode == 257 || keyCode == 335) {
-            this.onClose();
+            this.close();
             return true;
         }
         return false;

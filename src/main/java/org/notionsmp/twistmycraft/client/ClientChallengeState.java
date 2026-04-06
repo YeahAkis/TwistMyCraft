@@ -1,12 +1,11 @@
 package org.notionsmp.twistmycraft.client;
 
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.options.GameOptions;
+import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.resource.language.LanguageDefinition;
 import net.minecraft.client.resource.language.LanguageManager;
 import net.minecraft.util.Identifier;
 import org.notionsmp.twistmycraft.challenge.*;
-import org.notionsmp.twistmycraft.mixin.accessor.GameRendererAccessor;
 import org.notionsmp.twistmycraft.mixin.invoker.GameRendererInvoker;
 
 import java.util.*;
@@ -21,7 +20,7 @@ public final class ClientChallengeState {
     private static int intervalTicks;
     private static int intervalRemainingTicks;
     private static long tickCounter;
-    private static Double rememberedFov;
+    private static Integer rememberedFov;
     private static Boolean rememberedInvertMouse;
     private static String rememberedLanguageCode;
     private static Boolean writeFovValue;
@@ -250,22 +249,22 @@ public final class ClientChallengeState {
         writeFovValue = rememberedFov != null;
         writeInvertMouseValue = rememberedInvertMouse != null;
         if (rememberedFov != null) {
-            options.fov = rememberedFov;
+            options.getFov().setValue(rememberedFov);
         }
         if (rememberedInvertMouse != null) {
-            options.invertYMouse = rememberedInvertMouse;
+            options.getInvertYMouse().setValue(rememberedInvertMouse);
         }
     }
 
     public static void afterOptionsWrite(GameOptions options) {
         if (Boolean.TRUE.equals(writeFovValue)) {
-            Double value = currentFovOverride();
+            Integer value = currentFovOverride();
             if (value != null) {
-                options.fov = value;
+                options.getFov().setValue(value);
             }
         }
         if (Boolean.TRUE.equals(writeInvertMouseValue) && shouldInvertMouse()) {
-            options.invertYMouse = true;
+            options.getInvertYMouse().setValue(true);
         }
         writeFovValue = null;
         writeInvertMouseValue = null;
@@ -275,27 +274,27 @@ public final class ClientChallengeState {
         if (client == null) {
             return;
         }
-        Double override = currentFovOverride();
+        Integer override = currentFovOverride();
         if (override == null) {
             restoreFov(client);
             return;
         }
         if (rememberedFov == null) {
-            rememberedFov = client.options.fov;
+            rememberedFov = client.options.getFov().getValue();
         }
-        client.options.fov = override;
+        client.options.getFov().setValue(override);
     }
 
     private static void restoreFov(MinecraftClient client) {
         if (client == null || rememberedFov == null) {
             return;
         }
-        client.options.fov = rememberedFov;
+        client.options.getFov().setValue(rememberedFov);
         rememberedFov = null;
     }
 
-    private static Double currentFovOverride() {
-        Double original = rememberedFov;
+    private static Integer currentFovOverride() {
+        Integer original = rememberedFov;
         List<ChallengeInstance> values = new ArrayList<>(ACTIVE.values());
         values.sort(Comparator.comparingLong(ChallengeInstance::getToken).reversed());
         for (ChallengeInstance instance : values) {
@@ -303,11 +302,12 @@ public final class ClientChallengeState {
                 continue;
             }
             if (original == null) {
-                original = MinecraftClient.getInstance() == null ? null : MinecraftClient.getInstance().options.fov;
+                original = MinecraftClient.getInstance() == null ? null : MinecraftClient.getInstance().options.getFov().getValue();
             }
-            Double override = instance.getChallenge().getFovOverride(original == null ? 70.0 : original, instance);
+            double originalValue = original == null ? 70.0 : original;
+            Double override = instance.getChallenge().getFovOverride(originalValue, instance);
             if (override != null) {
-                return override;
+                return (int) Math.round(override);
             }
         }
         return null;
@@ -322,9 +322,9 @@ public final class ClientChallengeState {
             return;
         }
         if (rememberedInvertMouse == null) {
-            rememberedInvertMouse = client.options.invertYMouse;
+            rememberedInvertMouse = client.options.getInvertYMouse().getValue();
         }
-        client.options.invertYMouse = true;
+        client.options.getInvertYMouse().setValue(true);
     }
 
     private static boolean shouldInvertMouse() {
@@ -340,7 +340,7 @@ public final class ClientChallengeState {
         if (client == null || rememberedInvertMouse == null) {
             return;
         }
-        client.options.invertYMouse = rememberedInvertMouse;
+        client.options.getInvertYMouse().setValue(rememberedInvertMouse);
         rememberedInvertMouse = null;
     }
 
@@ -358,7 +358,8 @@ public final class ClientChallengeState {
             disableShader(client);
             return;
         }
-        if (!shader.equals(appliedShader) || client.gameRenderer.getShader() == null) {
+        Identifier active = client.gameRenderer.getPostProcessorId();
+        if (!shader.equals(appliedShader) || active == null || !shader.equals(active)) {
             CONTEXT.loadShader(shader);
         }
     }
@@ -380,8 +381,8 @@ public final class ClientChallengeState {
         if (client == null) {
             return;
         }
-        if (client.gameRenderer.getShader() != null) {
-            client.gameRenderer.disableShader();
+        if (client.gameRenderer.getPostProcessorId() != null) {
+            client.gameRenderer.clearPostProcessor();
         }
         appliedShader = null;
     }
@@ -430,19 +431,19 @@ public final class ClientChallengeState {
         @Override
         public void rememberFov() {
             if (rememberedFov == null && MinecraftClient.getInstance() != null) {
-                rememberedFov = MinecraftClient.getInstance().options.fov;
+                rememberedFov = MinecraftClient.getInstance().options.getFov().getValue();
             }
         }
 
         @Override
         public Double getRememberedFov() {
-            return rememberedFov;
+            return rememberedFov == null ? null : rememberedFov.doubleValue();
         }
 
         @Override
         public void rememberInvertMouse() {
             if (rememberedInvertMouse == null && MinecraftClient.getInstance() != null) {
-                rememberedInvertMouse = MinecraftClient.getInstance().options.invertYMouse;
+                rememberedInvertMouse = MinecraftClient.getInstance().options.getInvertYMouse().getValue();
             }
         }
 
@@ -460,10 +461,7 @@ public final class ClientChallengeState {
             if (client == null) {
                 return;
             }
-            LanguageDefinition language = client.getLanguageManager().getLanguage();
-            if (language != null) {
-                rememberedLanguageCode = language.getCode();
-            }
+            rememberedLanguageCode = client.getLanguageManager().getLanguage();
         }
 
         @Override
@@ -478,11 +476,8 @@ public final class ClientChallengeState {
                 return;
             }
             LanguageManager manager = client.getLanguageManager();
-            for (LanguageDefinition language : manager.getAllLanguages()) {
-                if (language.getCode().equals(code)) {
-                    manager.setLanguage(language);
-                    return;
-                }
+            if (manager.getLanguage(code) != null) {
+                manager.setLanguage(code);
             }
         }
 
@@ -493,9 +488,7 @@ public final class ClientChallengeState {
             if (client == null) {
                 return codes;
             }
-            for (LanguageDefinition language : client.getLanguageManager().getAllLanguages()) {
-                codes.add(language.getCode());
-            }
+            codes.addAll(client.getLanguageManager().getAllLanguages().keySet());
             return codes;
         }
 
@@ -514,7 +507,7 @@ public final class ClientChallengeState {
                 return;
             }
             client.execute(() -> {
-                ((GameRendererInvoker) client.gameRenderer).invokeLoadShader(shaderId);
+                ((GameRendererInvoker) client.gameRenderer).invokeSetPostProcessor(shaderId);
                 appliedShader = shaderId;
             });
         }
@@ -531,13 +524,13 @@ public final class ClientChallengeState {
 
         @Override
         public List<Identifier> getAvailableShaders() {
-            List<Identifier> shaders = new ArrayList<>();
-            for (Identifier shader : GameRendererAccessor.getShadersLocations()) {
-                if (!shader.getPath().endsWith("outline.json")) {
-                    shaders.add(shader);
-                }
-            }
-            return shaders;
+            return List.of(
+                    Identifier.of("twistmycraft", "desaturate"),
+                    Identifier.of("minecraft", "invert"),
+                    Identifier.of("twistmycraft", "mosaic"),
+                    Identifier.of("twistmycraft", "oversaturate"),
+                    Identifier.of("twistmycraft", "red")
+            );
         }
 
         @Override

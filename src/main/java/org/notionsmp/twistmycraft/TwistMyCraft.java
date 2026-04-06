@@ -8,6 +8,7 @@ import org.notionsmp.twistmycraft.challenge.ChallengeRegistry;
 import org.notionsmp.twistmycraft.challenge.ServerChallengeManager;
 import org.notionsmp.twistmycraft.config.StreamerClientConfig;
 import org.notionsmp.twistmycraft.config.StreamerServerConfig;
+import org.notionsmp.twistmycraft.network.ModPackets;
 import org.notionsmp.twistmycraft.stream.StreamerManager;
 
 public class TwistMyCraft implements ModInitializer {
@@ -20,6 +21,7 @@ public class TwistMyCraft implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        ModPackets.init();
         StreamerClientConfig.load();
         StreamerServerConfig.load();
         ChallengeRegistry.init();

@@ -5,6 +5,8 @@ import net.minecraft.block.Blocks;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.*;
+import net.minecraft.registry.Registries;
+import net.minecraft.util.Identifier;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -19,7 +21,7 @@ public class MidasTouchManager {
     static List<Block> dontReplace = List.of(Blocks.AIR, Blocks.END_PORTAL_FRAME, Blocks.END_PORTAL, Blocks.NETHER_PORTAL, Blocks.BEDROCK);
 
     public static void applyMidasTouch(ServerPlayerEntity player) {
-        World world = player.world;
+        World world = player.getWorld();
         BlockPos playerPos = player.getBlockPos();
 
         int size = 5;
@@ -49,7 +51,7 @@ public class MidasTouchManager {
             }
         }
 
-        Inventory inventory = player.inventory;
+        Inventory inventory = player.getInventory();
 
         for (int slot = 0; slot < inventory.size(); slot++) {
             ItemStack stack = inventory.getStack(slot);
@@ -69,28 +71,33 @@ public class MidasTouchManager {
 
     private static boolean isToolOrArmor(ItemStack stack) {
         Item item = stack.getItem();
-        return item instanceof ToolItem || item instanceof ArmorItem || item instanceof SwordItem;
+        Identifier id = Registries.ITEM.getId(item);
+        String path = id == null ? "" : id.getPath();
+        return path.endsWith("_pickaxe")
+                || path.endsWith("_axe")
+                || path.endsWith("_shovel")
+                || path.endsWith("_hoe")
+                || path.endsWith("_sword")
+                || path.endsWith("_helmet")
+                || path.endsWith("_chestplate")
+                || path.endsWith("_leggings")
+                || path.endsWith("_boots");
     }
 
     private static Item getGoldenEquivalent(Item item) {
-        if (item instanceof PickaxeItem) return Items.GOLDEN_PICKAXE;
-        if (item instanceof AxeItem) return Items.GOLDEN_AXE;
-        if (item instanceof ShovelItem) return Items.GOLDEN_SHOVEL;
-        if (item instanceof HoeItem) return Items.GOLDEN_HOE;
-        if (item instanceof SwordItem) return Items.GOLDEN_SWORD;
+        Identifier id = Registries.ITEM.getId(item);
+        String path = id == null ? "" : id.getPath();
 
-        if (item instanceof ArmorItem armorItem) {
-            switch (armorItem.getSlotType()) {
-                case HEAD:
-                    return Items.GOLDEN_HELMET;
-                case CHEST:
-                    return Items.GOLDEN_CHESTPLATE;
-                case LEGS:
-                    return Items.GOLDEN_LEGGINGS;
-                case FEET:
-                    return Items.GOLDEN_BOOTS;
-            }
-        }
+        if (path.endsWith("_pickaxe")) return Items.GOLDEN_PICKAXE;
+        if (path.endsWith("_axe")) return Items.GOLDEN_AXE;
+        if (path.endsWith("_shovel")) return Items.GOLDEN_SHOVEL;
+        if (path.endsWith("_hoe")) return Items.GOLDEN_HOE;
+        if (path.endsWith("_sword")) return Items.GOLDEN_SWORD;
+
+        if (path.endsWith("_helmet")) return Items.GOLDEN_HELMET;
+        if (path.endsWith("_chestplate")) return Items.GOLDEN_CHESTPLATE;
+        if (path.endsWith("_leggings")) return Items.GOLDEN_LEGGINGS;
+        if (path.endsWith("_boots")) return Items.GOLDEN_BOOTS;
 
         return null;
     }
@@ -100,7 +107,7 @@ public class MidasTouchManager {
 
         for (EquipmentSlot slot : armorSlots) {
             ItemStack armor = player.getEquippedStack(slot);
-            if (!armor.isEmpty() && armor.getItem() instanceof ArmorItem) {
+            if (!armor.isEmpty() && isToolOrArmor(armor)) {
                 if (RANDOM.nextFloat() < chancePercent / 100) {
                     Item goldenItem = getGoldenEquivalent(armor.getItem());
                     if (goldenItem != null) {

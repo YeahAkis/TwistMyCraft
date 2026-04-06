@@ -13,10 +13,9 @@ import org.notionsmp.twistmycraft.challenge.framework.SpawnChallenge;
 public class SinkholeChallenge extends SpawnChallenge {
     @Override
     protected void spawn(ServerPlayerEntity player) {
-        ServerWorld world = player.getServerWorld();
+        ServerWorld world = player.getWorld();
         BlockPos center = player.getBlockPos();
-        int floorY = 0;
-        int cobwebY = floorY + 1;
+        int cobwebY = world.getBottomY() + 1;
 
         for (int x = -1; x <= 1; x++) {
             for (int z = -1; z <= 1; z++) {

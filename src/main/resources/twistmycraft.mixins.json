@@ -2,11 +2,9 @@
   "required": true,
   "minVersion": "0.8",
   "package": "org.notionsmp.twistmycraft.mixin",
-  "compatibilityLevel": "JAVA_8",
+  "compatibilityLevel": "JAVA_17",
   "mixins": [
-    "MixinLootTable",
-    "accessor.BiomeArrayAccessor",
-    "invoker.WorldInvoker"
+    "MixinLootTable"
   ],
   "client": [
     "KeyboardInputMixin",
@@ -17,8 +15,7 @@
     "MixinInGameHud",
     "MixinKeyboard",
     "MixinOptionsScreen",
-    "accessor.GameRendererAccessor",
-    "accessor.ScreenAccessor",
+    "accessor.InputAccessor",
     "invoker.GameRendererInvoker",
     "invoker.ScreenInvoker"
   ],

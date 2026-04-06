@@ -11,8 +11,8 @@ import org.notionsmp.twistmycraft.challenge.framework.TimedServerChallenge;
 public class FourHeartsChallenge extends TimedServerChallenge {
     @Override
     protected void apply(ServerPlayerEntity player) {
-        if (player.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH) != null) {
-            player.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(8.0);
+        if (player.getAttributeInstance(EntityAttributes.MAX_HEALTH) != null) {
+            player.getAttributeInstance(EntityAttributes.MAX_HEALTH).setBaseValue(8.0);
             if (player.getHealth() > 8.0F) {
                 player.setHealth(8.0F);
             }
@@ -21,8 +21,8 @@ public class FourHeartsChallenge extends TimedServerChallenge {
 
     @Override
     protected void revert(ServerPlayerEntity player) {
-        if (player.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH) != null) {
-            player.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(20.0);
+        if (player.getAttributeInstance(EntityAttributes.MAX_HEALTH) != null) {
+            player.getAttributeInstance(EntityAttributes.MAX_HEALTH).setBaseValue(20.0);
             if (player.getHealth() > 20.0F) {
                 player.setHealth(20.0F);
             }

@@ -1,37 +1,35 @@
 package org.notionsmp.twistmycraft.client;
 
-import net.fabricmc.fabric.api.network.ClientSidePacketRegistry;
-import org.notionsmp.twistmycraft.network.ModPackets;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import org.notionsmp.twistmycraft.network.payload.ChallengeSyncPayload;
+import org.notionsmp.twistmycraft.network.payload.ChatMessagePayload;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class ClientPackets {
     public static void init() {
-        ClientSidePacketRegistry.INSTANCE.register(ModPackets.CHALLENGE_SYNC, (ctx, buf) -> {
-            boolean running = buf.readBoolean();
-            boolean paused = buf.readBoolean();
-            int intervalTicks = buf.readInt();
-            int intervalRemainingTicks = buf.readInt();
-            int count = buf.readInt();
-            List<ClientChallengeState.SyncEntry> entries = new ArrayList<>();
-            for (int i = 0; i < count; i++) {
+        ClientPlayNetworking.registerGlobalReceiver(ChallengeSyncPayload.ID, (payload, context) -> {
+            List<ClientChallengeState.SyncEntry> entries = new ArrayList<>(payload.entries().size());
+            for (ChallengeSyncPayload.Entry entry : payload.entries()) {
                 entries.add(new ClientChallengeState.SyncEntry(
-                        buf.readLong(),
-                        buf.readString(),
-                        buf.readInt(),
-                        buf.readInt()
+                        entry.token(),
+                        entry.id(),
+                        entry.totalTicks(),
+                        entry.remainingTicks()
                 ));
             }
-            ctx.getTaskQueue().execute(() -> ClientChallengeState.applySync(running, paused, intervalTicks, intervalRemainingTicks, entries));
+            ClientChallengeState.applySync(
+                    payload.running(),
+                    payload.paused(),
+                    payload.intervalTicks(),
+                    payload.intervalRemainingTicks(),
+                    entries
+            );
         });
 
-        ClientSidePacketRegistry.INSTANCE.register(ModPackets.CHAT_MESSAGE, (ctx, buf) -> {
-            String name = buf.readString();
-            String msg = buf.readString();
-            int color = buf.readInt();
-            boolean isMod = buf.readBoolean();
-            ctx.getTaskQueue().execute(() -> ClientChatState.addMessage(name, msg, color, isMod));
-        });
+        ClientPlayNetworking.registerGlobalReceiver(ChatMessagePayload.ID, (payload, context) ->
+                ClientChatState.addMessage(payload.name(), payload.message(), payload.color(), payload.isMod())
+        );
     }
 }

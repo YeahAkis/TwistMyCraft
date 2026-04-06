@@ -16,8 +16,8 @@ public class ScreensaverChallenge extends Challenge {
 
     @Override
     public ViewportMask getViewportMask(int screenWidth, int screenHeight, float tickDelta, long tickCounter, ChallengeInstance instance) {
-        int width = Math.max(24, screenWidth / 3);
-        int height = Math.max(24, screenHeight / 3);
+        int width = Math.max(24, screenWidth / 2);
+        int height = Math.max(24, screenHeight / 2);
         int maxX = Math.max(0, screenWidth - width);
         int maxY = Math.max(0, screenHeight - height);
 

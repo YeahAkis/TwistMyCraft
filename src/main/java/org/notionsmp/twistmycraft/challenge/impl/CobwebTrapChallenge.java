@@ -14,7 +14,7 @@ import org.notionsmp.twistmycraft.challenge.framework.SpawnChallenge;
 public class CobwebTrapChallenge extends SpawnChallenge {
     @Override
     protected void spawn(ServerPlayerEntity player) {
-        ServerWorld world = player.getServerWorld();
+        ServerWorld world = player.getWorld();
         BlockPos base = player.getBlockPos();
 
         for (int x = -1; x <= 1; x++) {
@@ -29,7 +29,7 @@ public class CobwebTrapChallenge extends SpawnChallenge {
                     }
 
                     BlockState current = world.getBlockState(target);
-                    if (!current.getMaterial().isReplaceable() && !current.isAir()) {
+                    if (!current.isReplaceable() && !current.isAir()) {
                         continue;
                     }
 
@@ -40,10 +40,10 @@ public class CobwebTrapChallenge extends SpawnChallenge {
 
         BlockPos feet = base;
         BlockPos body = base.up();
-        if (world.getBlockState(feet).getMaterial().isReplaceable() || world.getBlockState(feet).isAir()) {
+        if (world.getBlockState(feet).isReplaceable() || world.getBlockState(feet).isAir()) {
             world.setBlockState(feet, Blocks.COBWEB.getDefaultState());
         }
-        if (world.getBlockState(body).getMaterial().isReplaceable() || world.getBlockState(body).isAir()) {
+        if (world.getBlockState(body).isReplaceable() || world.getBlockState(body).isAir()) {
             world.setBlockState(body, Blocks.COBWEB.getDefaultState());
         }
     }

@@ -1,8 +1,21 @@
 package org.notionsmp.twistmycraft.network;
 
-import net.minecraft.util.Identifier;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import org.notionsmp.twistmycraft.network.payload.ChallengeSyncPayload;
+import org.notionsmp.twistmycraft.network.payload.ChatMessagePayload;
 
-public class ModPackets {
-    public static final Identifier CHALLENGE_SYNC = new Identifier("twistmycraft", "challenge_sync");
-    public static final Identifier CHAT_MESSAGE = new Identifier("twistmycraft", "chat_message");
+public final class ModPackets {
+    private ModPackets() {
+    }
+
+    private static boolean initialized;
+
+    public static void init() {
+        if (initialized) {
+            return;
+        }
+        initialized = true;
+        PayloadTypeRegistry.playS2C().register(ChallengeSyncPayload.ID, ChallengeSyncPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(ChatMessagePayload.ID, ChatMessagePayload.CODEC);
+    }
 }

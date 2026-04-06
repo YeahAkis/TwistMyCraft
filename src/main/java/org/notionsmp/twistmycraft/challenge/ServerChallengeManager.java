@@ -1,18 +1,16 @@
 package org.notionsmp.twistmycraft.challenge;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
-import io.netty.buffer.Unpooled;
-import net.fabricmc.fabric.api.command.v1.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.network.ServerSidePacketRegistry;
-import net.minecraft.network.PacketByteBuf;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
 import org.notionsmp.twistmycraft.TwistMyCraft;
-import org.notionsmp.twistmycraft.network.ModPackets;
+import org.notionsmp.twistmycraft.network.payload.ChallengeSyncPayload;
 
 import java.util.*;
 
@@ -33,26 +31,26 @@ public final class ServerChallengeManager {
         ChallengeRegistry.init();
         ServerTickEvents.START_SERVER_TICK.register(ServerChallengeManager::tick);
         ServerLifecycleEvents.SERVER_STOPPED.register(ServerChallengeManager::stop);
-        CommandRegistrationCallback.EVENT.register((dispatcher, dedicated) -> dispatcher.register(
+        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
                 CommandManager.literal("tmc")
                         .then(CommandManager.literal("start").executes(context -> {
-                            start(context.getSource().getMinecraftServer());
-                            context.getSource().sendFeedback(new LiteralText("Challenge timer started."), false);
+                            start(context.getSource().getServer());
+                            context.getSource().sendFeedback(() -> Text.literal("Challenge timer started."), false);
                             return 1;
                         }))
                         .then(CommandManager.literal("stop").executes(context -> {
-                            stop(context.getSource().getMinecraftServer());
-                            context.getSource().sendFeedback(new LiteralText("Challenge timer stopped."), false);
+                            stop(context.getSource().getServer());
+                            context.getSource().sendFeedback(() -> Text.literal("Challenge timer stopped."), false);
                             return 1;
                         }))
                         .then(CommandManager.literal("pause").executes(context -> {
-                            pause(context.getSource().getMinecraftServer());
-                            context.getSource().sendFeedback(new LiteralText("Challenge timer paused."), false);
+                            pause(context.getSource().getServer());
+                            context.getSource().sendFeedback(() -> Text.literal("Challenge timer paused."), false);
                             return 1;
                         }))
                         .then(CommandManager.literal("resume").executes(context -> {
-                            resume(context.getSource().getMinecraftServer());
-                            context.getSource().sendFeedback(new LiteralText("Challenge timer resumed."), false);
+                            resume(context.getSource().getServer());
+                            context.getSource().sendFeedback(() -> Text.literal("Challenge timer resumed."), false);
                             return 1;
                         }))
                         .then(CommandManager.literal("challenge")
@@ -70,11 +68,11 @@ public final class ServerChallengeManager {
                                                     ? ChallengeRegistry.random(RANDOM, activeIds(), lastRandomId)
                                                     : ChallengeRegistry.get(id);
                                             if (challenge == null) {
-                                                context.getSource().sendError(new LiteralText("Unknown challenge: " + id));
+                                                context.getSource().sendError(Text.literal("Unknown challenge: " + id));
                                                 return 0;
                                             }
-                                            activate(context.getSource().getMinecraftServer(), challenge);
-                                            context.getSource().sendFeedback(new LiteralText("Challenge triggered: " + challenge.getName()), false);
+                                            activate(context.getSource().getServer(), challenge);
+                                            context.getSource().sendFeedback(() -> Text.literal("Challenge triggered: " + challenge.getName()), false);
                                             return 1;
                                         })))
         ));
@@ -206,20 +204,24 @@ public final class ServerChallengeManager {
         if (server == null) {
             return;
         }
+        List<ChallengeSyncPayload.Entry> entries = new ArrayList<>(ACTIVE.size());
+        for (ChallengeInstance instance : ACTIVE.values()) {
+            entries.add(new ChallengeSyncPayload.Entry(
+                    instance.getToken(),
+                    instance.getChallenge().getId(),
+                    instance.getTotalTicks(),
+                    instance.getRemainingTicks()
+            ));
+        }
+        ChallengeSyncPayload payload = new ChallengeSyncPayload(
+                running,
+                paused,
+                getIntervalTicks(server),
+                getIntervalRemaining(server),
+                entries
+        );
         for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
-            PacketByteBuf buf = new PacketByteBuf(Unpooled.buffer());
-            buf.writeBoolean(running);
-            buf.writeBoolean(paused);
-            buf.writeInt(getIntervalTicks(server));
-            buf.writeInt(getIntervalRemaining(server));
-            buf.writeInt(ACTIVE.size());
-            for (ChallengeInstance instance : ACTIVE.values()) {
-                buf.writeLong(instance.getToken());
-                buf.writeString(instance.getChallenge().getId());
-                buf.writeInt(instance.getTotalTicks());
-                buf.writeInt(instance.getRemainingTicks());
-            }
-            ServerSidePacketRegistry.INSTANCE.sendToPlayer(player, ModPackets.CHALLENGE_SYNC, buf);
+            ServerPlayNetworking.send(player, payload);
         }
     }
 

@@ -7,6 +7,6 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 
 @Mixin(GameRenderer.class)
 public interface GameRendererInvoker {
-    @Invoker("loadShader")
-    void invokeLoadShader(Identifier id);
+    @Invoker("setPostProcessor")
+    void invokeSetPostProcessor(Identifier id);
 }

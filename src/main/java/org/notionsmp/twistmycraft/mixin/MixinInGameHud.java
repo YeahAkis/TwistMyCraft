@@ -2,8 +2,10 @@ package org.notionsmp.twistmycraft.mixin;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.hud.InGameHud;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.text.LiteralText;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.render.RenderTickCounter;
+import net.minecraft.text.Text;
+import org.notionsmp.twistmycraft.challenge.ViewportMask;
 import org.notionsmp.twistmycraft.client.ClientChallengeState;
 import org.notionsmp.twistmycraft.client.ClientChatState;
 import org.spongepowered.asm.mixin.Mixin;
@@ -14,9 +16,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(InGameHud.class)
 public class MixinInGameHud {
     @Inject(method = "render", at = @At("TAIL"))
-    private void render(MatrixStack matrices, float tickDelta, CallbackInfo ci) {
+    private void render(DrawContext context, RenderTickCounter tickCounter, CallbackInfo ci) {
         MinecraftClient mc = MinecraftClient.getInstance();
         int width = mc.getWindow().getScaledWidth();
+        int height = mc.getWindow().getScaledHeight();
+        float tickDelta = tickCounter.getTickProgress(false);
         int hudTop = 0;
 
         if (ClientChallengeState.hasIntervalBar()) {
@@ -24,8 +28,8 @@ public class MixinInGameHud {
             int filled = ClientChallengeState.getIntervalTicks() <= 0
                     ? 0
                     : (int) ((float) progress / (float) ClientChallengeState.getIntervalTicks() * width);
-            InGameHud.fill(matrices, 0, 0, width, 4, 0x33000000);
-            InGameHud.fill(matrices, 0, 0, filled, 4, 0xFF7B2FFF);
+            context.fill(0, 0, width, 4, 0x33000000);
+            context.fill(0, 0, filled, 4, 0xFF7B2FFF);
             hudTop = 8;
         }
 
@@ -34,16 +38,16 @@ public class MixinInGameHud {
             int textX = 8;
             int textY = challengeY;
             int barWidth = Math.min(220, Math.max(140, width / 4));
-            var lines = mc.textRenderer.wrapLines(new LiteralText(entry.name()), barWidth);
+            var lines = mc.textRenderer.wrapLines(Text.literal(entry.name()), barWidth);
             int textHeight = Math.max(10, lines.size() * 10);
             int barY = textY + textHeight + 2;
             int filled = entry.totalTicks() <= 0 ? 0 : (int) ((float) entry.remainingTicks() / (float) entry.totalTicks() * barWidth);
-            InGameHud.fill(matrices, textX - 4, textY - 4, textX + barWidth + 4, barY + 6, 0x66000000);
+            context.fill(textX - 4, textY - 4, textX + barWidth + 4, barY + 6, 0x66000000);
             for (int i = 0; i < lines.size(); i++) {
-                mc.textRenderer.drawWithShadow(matrices, lines.get(i), textX, textY + (i * 10), 0xFFFFFFFF);
+                context.drawTextWithShadow(mc.textRenderer, lines.get(i), textX, textY + (i * 10), 0xFFFFFFFF);
             }
-            InGameHud.fill(matrices, textX, barY, textX + barWidth, barY + 2, 0x33FFFFFF);
-            InGameHud.fill(matrices, textX, barY, textX + filled, barY + 2, 0xFFFFFFFF);
+            context.fill(textX, barY, textX + barWidth, barY + 2, 0x33FFFFFF);
+            context.fill(textX, barY, textX + filled, barY + 2, 0xFFFFFFFF);
             challengeY = barY + 10;
         }
 
@@ -68,7 +72,7 @@ public class MixinInGameHud {
 
             int backgroundColor = (bgA << 24);
 
-            var lines = mc.textRenderer.wrapLines(new LiteralText(cm.message()), messageWidth);
+            var lines = mc.textRenderer.wrapLines(Text.literal(cm.message()), messageWidth);
 
             String separator = ": ";
             int sepWidth = mc.textRenderer.getWidth(separator);
@@ -79,30 +83,40 @@ public class MixinInGameHud {
             }
 
             int totalHeight = lines.size() * 10;
-            InGameHud.fill(matrices, anchorX - prefixWidth - 2, y - 3, width, y + totalHeight + 1, backgroundColor);
+            context.fill(anchorX - prefixWidth - 2, y - 3, width, y + totalHeight + 1, backgroundColor);
 
             int textWhite = (textA << 24) | 0x00FFFFFF;
             int nameColor = (textA << 24) | (cm.color() & 0x00FFFFFF);
             int modColor = (textA << 24) | 0x0000FF00;
 
             for (int i = 0; i < lines.size(); i++) {
-                String lineText = lines.get(i).getString();
-
                 if (i == 0) {
-                    mc.textRenderer.drawWithShadow(matrices, separator, anchorX - sepWidth, y, textWhite);
-                    mc.textRenderer.drawWithShadow(matrices, cm.name(), anchorX - sepWidth - nameWidth, y, nameColor);
+                    context.drawTextWithShadow(mc.textRenderer, separator, anchorX - sepWidth, y, textWhite);
+                    context.drawTextWithShadow(mc.textRenderer, cm.name(), anchorX - sepWidth - nameWidth, y, nameColor);
 
                     if (cm.isMod()) {
                         int modWidth = mc.textRenderer.getWidth("[M] ");
-                        mc.textRenderer.drawWithShadow(matrices, "[M] ", anchorX - sepWidth - nameWidth - modWidth, y, modColor);
+                        context.drawTextWithShadow(mc.textRenderer, "[M] ", anchorX - sepWidth - nameWidth - modWidth, y, modColor);
                     }
                 }
 
-                mc.textRenderer.drawWithShadow(matrices, lineText, anchorX, y, textWhite);
+                context.drawTextWithShadow(mc.textRenderer, lines.get(i), anchorX, y, textWhite);
                 y += 10;
             }
 
             y += 4;
+        }
+
+        ViewportMask mask = ClientChallengeState.getViewportMask(width, height, tickDelta);
+        if (mask != null) {
+            int left = Math.max(0, mask.x());
+            int top = Math.max(0, mask.y());
+            int right = Math.min(width, mask.x() + mask.width());
+            int bottom = Math.min(height, mask.y() + mask.height());
+            context.fill(0, 0, width, top, 0xFF000000);
+            context.fill(0, bottom, width, height, 0xFF000000);
+            context.fill(0, top, left, bottom, 0xFF000000);
+            context.fill(right, top, width, bottom, 0xFF000000);
         }
     }
 }
