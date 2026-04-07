@@ -9,6 +9,8 @@ import net.minecraft.item.Items;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
+import org.notionsmp.twistmycraft.config.StreamerClientConfig;
+import org.notionsmp.twistmycraft.config.StreamerServerConfig;
 import org.notionsmp.twistmycraft.util.StoppableThread;
 
 import java.util.EnumMap;
@@ -20,11 +22,13 @@ public abstract class ChatCommandHandler extends StoppableThread {
     private static final double DIAMOND_DELAY = 60.0;
     private static final double EXPLODE_DELAY = 300.0;
     protected final MinecraftServer server;
+    private final String sourceKey;
     private final Map<CooldownType, Long> cooldowns = new EnumMap<>(CooldownType.class);
 
-    protected ChatCommandHandler(MinecraftServer server) {
+    protected ChatCommandHandler(String sourceKey, MinecraftServer server) {
         super("TwistMyCraft-ChatCommands");
         this.server = server;
+        this.sourceKey = StreamSourceKey.normalizeKey(sourceKey);
         long now = System.currentTimeMillis();
         for (CooldownType type : CooldownType.values()) {
             cooldowns.put(type, now);
@@ -32,9 +36,15 @@ public abstract class ChatCommandHandler extends StoppableThread {
     }
 
     protected void handleMessage(String msg) {
+        if (!areCommandsEnabledNow()) {
+            return;
+        }
         String command = msg.toLowerCase();
 
         server.execute(() -> {
+            if (!areCommandsEnabledNow()) {
+                return;
+            }
             long now = System.currentTimeMillis();
 
             CooldownType type = switch (command) {
@@ -137,6 +147,34 @@ public abstract class ChatCommandHandler extends StoppableThread {
                 }
             }
         });
+    }
+
+    private boolean areCommandsEnabledNow() {
+        if (server.isDedicated()) {
+            StreamerServerConfig cfg = StreamerServerConfig.load();
+            if (!cfg.enableStreamerMode) {
+                return false;
+            }
+            return cfg.commandSources.contains(sourceKey);
+        }
+
+        StreamerClientConfig cfg = StreamerClientConfig.load();
+        for (StreamerClientConfig.Source source : cfg.sources) {
+            if (source == null || !source.allowCommands) {
+                continue;
+            }
+            String id = source.id == null ? "" : source.id.trim();
+            if (id.isBlank()) {
+                continue;
+            }
+            String key = source.platform == StreamerClientConfig.Platform.TWITCH
+                    ? StreamSourceKey.twitchKey(id)
+                    : StreamSourceKey.youtubeKey(id);
+            if (sourceKey.equals(StreamSourceKey.normalizeKey(key))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private enum CooldownType {

@@ -12,7 +12,7 @@ public class TwitchChatClient extends ChatCommandHandler {
     private Socket socket;
 
     public TwitchChatClient(String channel, MinecraftServer server) {
-        super(server);
+        super(StreamSourceKey.twitchKey(channel), server);
         this.channel = channel.toLowerCase();
     }
 

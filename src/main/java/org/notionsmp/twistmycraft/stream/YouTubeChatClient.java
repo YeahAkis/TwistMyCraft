@@ -19,7 +19,7 @@ public class YouTubeChatClient extends ChatCommandHandler {
     private String liveChatId;
 
     public YouTubeChatClient(String channelId, MinecraftServer server, String apiKey) {
-        super(server);
+        super(StreamSourceKey.youtubeKey(channelId), server);
         this.channelId = channelId == null ? "" : channelId.trim();
         this.apiKey = apiKey;
     }

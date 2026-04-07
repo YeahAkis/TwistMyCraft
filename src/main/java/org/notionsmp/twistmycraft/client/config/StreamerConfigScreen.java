@@ -14,6 +14,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.client.gl.RenderPipelines;
 import org.notionsmp.twistmycraft.client.ClientChatBridge;
 import org.notionsmp.twistmycraft.config.StreamerClientConfig;
+import org.notionsmp.twistmycraft.stream.StreamerManager;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -75,23 +76,28 @@ public class StreamerConfigScreen extends Screen {
         addSelectableChild(list);
 
         int buttonY = height - 56;
-        int buttonW = 130;
+        int buttonGap = 10;
+        int preferredButtonW = 130;
+        int computedButtonW = (contentWidth - buttonGap * 2) / 3;
+        int buttonW = Math.min(preferredButtonW, computedButtonW);
+        int buttonsTotalW = buttonW * 3 + buttonGap * 2;
+        int buttonsLeft = left + Math.max(0, (contentWidth - buttonsTotalW) / 2);
         int buttonH = 20;
 
         addDrawableChild(ButtonWidget.builder(Text.literal("Add Twitch"), b -> {
             StreamerClientConfig.Source source = new StreamerClientConfig.Source(StreamerClientConfig.Platform.TWITCH, "", true, false);
             list.addSource(source);
-        }).dimensions(left, buttonY, buttonW, buttonH).build());
+        }).dimensions(buttonsLeft, buttonY, buttonW, buttonH).build());
 
         addDrawableChild(ButtonWidget.builder(Text.literal("Add YouTube"), b -> {
             StreamerClientConfig.Source source = new StreamerClientConfig.Source(StreamerClientConfig.Platform.YOUTUBE, "", true, false);
             list.addSource(source);
-        }).dimensions(left + buttonW + 10, buttonY, buttonW, buttonH).build());
+        }).dimensions(buttonsLeft + buttonW + buttonGap, buttonY, buttonW, buttonH).build());
 
         addDrawableChild(ButtonWidget.builder(Text.literal("Done"), b -> {
             applyAndSave();
             MinecraftClient.getInstance().setScreen(parent);
-        }).dimensions(right - buttonW, buttonY, buttonW, buttonH).build());
+        }).dimensions(buttonsLeft + (buttonW + buttonGap) * 2, buttonY, buttonW, buttonH).build());
     }
 
     private void applyAndSave() {
@@ -99,6 +105,10 @@ public class StreamerConfigScreen extends Screen {
         config.sources = list.toSources();
         config.save();
         ClientChatBridge.reloadFromConfig();
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc != null && mc.getServer() != null && !mc.getServer().isDedicated()) {
+            StreamerManager.reload(mc.getServer());
+        }
     }
 
     @Override

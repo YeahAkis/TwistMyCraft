@@ -84,10 +84,11 @@ public class MixinInGameHud {
             int nameWidth = mc.textRenderer.getWidth(cm.name());
             int prefixWidth = sepWidth + nameWidth;
             Identifier icon = iconFor(cm.sourceKey());
-            int iconSize = 10;
+            int iconRenderSize = 10;
+            int iconTextureSize = 16;
             int iconGap = 3;
             if (icon != null) {
-                prefixWidth += iconSize + iconGap;
+                prefixWidth += iconRenderSize + iconGap;
             }
             if (cm.isMod()) {
                 prefixWidth += mc.textRenderer.getWidth("[M] ");
@@ -113,8 +114,10 @@ public class MixinInGameHud {
                     }
 
                     if (icon != null) {
-                        currentLeftX -= iconSize + iconGap;
-                        context.drawTexture(RenderPipelines.GUI_TEXTURED, icon, currentLeftX, y + 1, 0.0f, 0.0f, iconSize, iconSize, iconSize, iconSize);
+                        currentLeftX -= iconRenderSize + iconGap;
+                        int lineHeight = 10;
+                        int iconY = y + (lineHeight - iconRenderSize) / 2 - 1;
+                        context.drawTexture(RenderPipelines.GUI_TEXTURED, icon, currentLeftX, iconY, 0.0f, 0.0f, iconRenderSize, iconRenderSize, iconTextureSize, iconTextureSize, iconTextureSize, iconTextureSize);
                     }
                 }
 
