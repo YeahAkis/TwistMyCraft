@@ -59,6 +59,7 @@ public class StreamerConfigScreen extends Screen {
         int right = left + contentWidth;
 
         youtubeApiKeyField = new TextFieldWidget(textRenderer, left, 24, contentWidth, 20, Text.literal("YouTube API Key"));
+        youtubeApiKeyField.setMaxLength(256);
         youtubeApiKeyField.setText(config.youtubeApiKey == null ? "" : config.youtubeApiKey);
         youtubeApiKeyField.setRenderTextProvider((text, firstCharacterIndex) -> {
             String masked = "*".repeat(Math.max(0, text.length()));
