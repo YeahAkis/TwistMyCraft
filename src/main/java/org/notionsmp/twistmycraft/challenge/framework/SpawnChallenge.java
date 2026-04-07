@@ -9,6 +9,7 @@ import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.Angerable;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.mob.PiglinEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -135,9 +136,14 @@ public abstract class SpawnChallenge extends Challenge {
         ServerWorld world = player.getWorld();
         LootTable table = world.getServer().getReloadableRegistries().getLootTable(LootTables.PIGLIN_BARTERING_GAMEPLAY);
 
+        PiglinEntity piglin = EntityType.PIGLIN.create(world, SpawnReason.MOB_SUMMONED);
+        if (piglin == null) {
+            return;
+        }
+        piglin.refreshPositionAndAngles(player.getPos(), 0.0f, 0.0f);
+
         LootWorldContext worldContext = new LootWorldContext.Builder(world)
-                .add(LootContextParameters.THIS_ENTITY, player)
-                .add(LootContextParameters.ORIGIN, player.getPos())
+                .add(LootContextParameters.THIS_ENTITY, piglin)
                 .build(LootContextTypes.BARTER);
 
         for (int i = 0; i < amount; i++) {
