@@ -11,6 +11,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import org.notionsmp.twistmycraft.TwistMyCraft;
 import org.notionsmp.twistmycraft.network.payload.ChallengeSyncPayload;
+import org.notionsmp.twistmycraft.stream.StreamerManager;
 
 import java.util.*;
 
@@ -53,6 +54,13 @@ public final class ServerChallengeManager {
                             context.getSource().sendFeedback(() -> Text.literal("Challenge timer resumed."), false);
                             return 1;
                         }))
+                        .then(CommandManager.literal("reloadstreamercfg")
+                                .requires(source -> source.hasPermissionLevel(2))
+                                .executes(context -> {
+                                    StreamerManager.reload(context.getSource().getServer());
+                                    context.getSource().sendFeedback(() -> Text.literal("Streamer config reloaded."), false);
+                                    return 1;
+                                }))
                         .then(CommandManager.literal("challenge")
                                 .then(CommandManager.argument("challenge_id", StringArgumentType.word())
                                         .suggests((context, builder) -> {

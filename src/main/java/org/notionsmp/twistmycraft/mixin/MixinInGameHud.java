@@ -4,7 +4,9 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.hud.InGameHud;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.render.RenderTickCounter;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 import org.notionsmp.twistmycraft.challenge.ViewportMask;
 import org.notionsmp.twistmycraft.client.ClientChallengeState;
 import org.notionsmp.twistmycraft.client.ClientChatState;
@@ -15,6 +17,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(InGameHud.class)
 public class MixinInGameHud {
+    private static final Identifier TWITCH_ICON = Identifier.of("twistmycraft", "textures/hud/twitch.png");
+    private static final Identifier YOUTUBE_ICON = Identifier.of("twistmycraft", "textures/hud/youtube.png");
+
     @Inject(method = "render", at = @At("TAIL"))
     private void render(DrawContext context, RenderTickCounter tickCounter, CallbackInfo ci) {
         MinecraftClient mc = MinecraftClient.getInstance();
@@ -78,6 +83,12 @@ public class MixinInGameHud {
             int sepWidth = mc.textRenderer.getWidth(separator);
             int nameWidth = mc.textRenderer.getWidth(cm.name());
             int prefixWidth = sepWidth + nameWidth;
+            Identifier icon = iconFor(cm.sourceKey());
+            int iconSize = 10;
+            int iconGap = 3;
+            if (icon != null) {
+                prefixWidth += iconSize + iconGap;
+            }
             if (cm.isMod()) {
                 prefixWidth += mc.textRenderer.getWidth("[M] ");
             }
@@ -91,12 +102,19 @@ public class MixinInGameHud {
 
             for (int i = 0; i < lines.size(); i++) {
                 if (i == 0) {
+                    int currentLeftX = anchorX - sepWidth - nameWidth;
                     context.drawTextWithShadow(mc.textRenderer, separator, anchorX - sepWidth, y, textWhite);
-                    context.drawTextWithShadow(mc.textRenderer, cm.name(), anchorX - sepWidth - nameWidth, y, nameColor);
+                    context.drawTextWithShadow(mc.textRenderer, cm.name(), currentLeftX, y, nameColor);
 
                     if (cm.isMod()) {
                         int modWidth = mc.textRenderer.getWidth("[M] ");
-                        context.drawTextWithShadow(mc.textRenderer, "[M] ", anchorX - sepWidth - nameWidth - modWidth, y, modColor);
+                        currentLeftX -= modWidth;
+                        context.drawTextWithShadow(mc.textRenderer, "[M] ", currentLeftX, y, modColor);
+                    }
+
+                    if (icon != null) {
+                        currentLeftX -= iconSize + iconGap;
+                        context.drawTexture(RenderPipelines.GUI_TEXTURED, icon, currentLeftX, y + 1, 0.0f, 0.0f, iconSize, iconSize, iconSize, iconSize);
                     }
                 }
 
@@ -118,5 +136,18 @@ public class MixinInGameHud {
             context.fill(0, top, left, bottom, 0xFF000000);
             context.fill(right, top, width, bottom, 0xFF000000);
         }
+    }
+
+    private static Identifier iconFor(String sourceKey) {
+        if (sourceKey == null) {
+            return null;
+        }
+        if (sourceKey.startsWith("ttv-")) {
+            return TWITCH_ICON;
+        }
+        if (sourceKey.startsWith("yt-")) {
+            return YOUTUBE_ICON;
+        }
+        return null;
     }
 }

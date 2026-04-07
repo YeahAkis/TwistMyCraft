@@ -29,7 +29,7 @@ public class ClientPackets {
         });
 
         ClientPlayNetworking.registerGlobalReceiver(ChatMessagePayload.ID, (payload, context) ->
-                ClientChatState.addMessage(payload.name(), payload.message(), payload.color(), payload.isMod())
+                ClientChatState.addMessage("", payload.name(), payload.message(), payload.color(), payload.isMod())
         );
     }
 }

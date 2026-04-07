@@ -15,6 +15,9 @@
     ],
     "client": [
       "org.notionsmp.twistmycraft.client.TwistMyCraftClient"
+    ],
+    "modmenu": [
+      "org.notionsmp.twistmycraft.client.ModMenuEntrypoint"
     ]
   },
   "mixins": [

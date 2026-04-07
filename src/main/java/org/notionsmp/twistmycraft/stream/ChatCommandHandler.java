@@ -9,11 +9,12 @@ import net.minecraft.item.Items;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
+import org.notionsmp.twistmycraft.util.StoppableThread;
 
 import java.util.EnumMap;
 import java.util.Map;
 
-public abstract class ChatCommandHandler extends Thread {
+public abstract class ChatCommandHandler extends StoppableThread {
     protected static final boolean DEBUG = Boolean.getBoolean("twistmycraft.debug");
     private static final double JUMP_LAUNCH_DELAY = 120.0;
     private static final double DIAMOND_DELAY = 60.0;
@@ -22,8 +23,8 @@ public abstract class ChatCommandHandler extends Thread {
     private final Map<CooldownType, Long> cooldowns = new EnumMap<>(CooldownType.class);
 
     protected ChatCommandHandler(MinecraftServer server) {
+        super("TwistMyCraft-ChatCommands");
         this.server = server;
-        setDaemon(true);
         long now = System.currentTimeMillis();
         for (CooldownType type : CooldownType.values()) {
             cooldowns.put(type, now);

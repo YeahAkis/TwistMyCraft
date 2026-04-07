@@ -12,9 +12,11 @@ public class TwistMyCraftClient implements ClientModInitializer {
         ModPackets.init();
         ChallengeRegistry.init();
         ClientPackets.init();
+        ClientChatBridge.reloadFromConfig();
 
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
             ClientChallengeState.resetAll();
+            ClientChatBridge.shutdownAll();
         });
 
         ClientTickEvents.START_CLIENT_TICK.register(ClientChallengeState::tick);

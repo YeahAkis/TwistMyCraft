@@ -3,67 +3,65 @@ package org.notionsmp.twistmycraft.stream;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.network.ServerPlayerEntity;
-import org.notionsmp.twistmycraft.network.payload.ChatMessagePayload;
 
 import java.io.InputStreamReader;
 import java.net.URL;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.Set;
 
 public class YouTubeChatClient extends ChatCommandHandler {
-    private final String videoId;
+    private final String channelId;
     private final String apiKey;
     private final Set<String> seen = new HashSet<>();
     private String liveChatId;
 
-    public YouTubeChatClient(String videoId, MinecraftServer server, String apiKey) {
+    public YouTubeChatClient(String channelId, MinecraftServer server, String apiKey) {
         super(server);
-        this.videoId = videoId;
+        this.channelId = channelId == null ? "" : channelId.trim();
         this.apiKey = apiKey;
     }
 
     @Override
     public void run() {
         try {
-            resolveLiveChatId();
-            while (true) {
-                poll();
-                Thread.sleep(3000);
+            while (isRunning()) {
+                if (liveChatId == null) {
+                    YouTubeLiveLookup.LiveChatInfo info = YouTubeLiveLookup.resolveLiveChat(channelId, apiKey);
+                    if (info == null) {
+                        sleepQuiet(20_000L);
+                        continue;
+                    }
+                    liveChatId = info.liveChatId();
+                    seen.clear();
+                }
+
+                try {
+                    poll();
+                    sleepQuiet(3_000L);
+                } catch (Exception e) {
+                    liveChatId = null;
+                    sleepQuiet(10_000L);
+                }
             }
         } catch (Exception ignored) {
         }
     }
 
-    private void resolveLiveChatId() throws Exception {
-        URL url = new URL(
-                "https://www.googleapis.com/youtube/v3/videos?part=liveStreamingDetails&id="
-                        + videoId + "&key=" + apiKey
-        );
-
-        JsonObject root = new JsonParser()
-                .parse(new InputStreamReader(url.openStream()))
-                .getAsJsonObject();
-
-        liveChatId = root.getAsJsonArray("items")
-                .get(0).getAsJsonObject()
-                .getAsJsonObject("liveStreamingDetails")
-                .get("activeLiveChatId").getAsString();
-    }
-
     private void poll() throws Exception {
-        URL url = new URL(
-                "https://www.googleapis.com/youtube/v3/liveChat/messages?liveChatId="
-                        + liveChatId + "&part=snippet,authorDetails&key=" + apiKey
-        );
+        String encodedChat = URLEncoder.encode(liveChatId, StandardCharsets.UTF_8);
+        String encodedKey = URLEncoder.encode(apiKey, StandardCharsets.UTF_8);
+        URL url = new URL("https://www.googleapis.com/youtube/v3/liveChat/messages?liveChatId="
+                + encodedChat + "&part=snippet,authorDetails&maxResults=200&key=" + encodedKey);
 
-        JsonObject root = new JsonParser()
-                .parse(new InputStreamReader(url.openStream()))
-                .getAsJsonObject();
+        JsonObject root = JsonParser.parseReader(new InputStreamReader(url.openStream())).getAsJsonObject();
 
         JsonArray items = root.getAsJsonArray("items");
+        if (items == null) {
+            return;
+        }
 
         for (int i = 0; i < items.size(); i++) {
             JsonObject obj = items.get(i).getAsJsonObject();
@@ -71,25 +69,16 @@ public class YouTubeChatClient extends ChatCommandHandler {
             if (!seen.add(id)) continue;
 
             JsonObject snippet = obj.getAsJsonObject("snippet");
-            JsonObject author = obj.getAsJsonObject("authorDetails");
 
             String msg = snippet.get("displayMessage").getAsString();
-            String name = author.get("displayName").getAsString();
-            boolean isMod = author.get("isChatModerator").getAsBoolean() || author.get("isChatOwner").getAsBoolean();
-
-            int color = isMod ? 0x5555FF : 0xAAAAAA;
-
-            broadcastToClient(name, msg, color, isMod);
             handleMessage(msg);
         }
     }
 
-    private void broadcastToClient(String name, String msg, int color, boolean isMod) {
-        server.execute(() -> {
-            ChatMessagePayload payload = new ChatMessagePayload(name, msg, color, isMod);
-            for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
-                ServerPlayNetworking.send(p, payload);
-            }
-        });
+    private void sleepQuiet(long ms) {
+        try {
+            Thread.sleep(ms);
+        } catch (InterruptedException ignored) {
+        }
     }
 }

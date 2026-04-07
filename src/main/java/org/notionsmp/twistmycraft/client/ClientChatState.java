@@ -11,11 +11,11 @@ public class ClientChatState {
     private static final long FADE_OUT_MS = 900L;
     private static final long POP_IN_MS = 120L;
 
-    public static void addMessage(String name, String message, int color, boolean isMod) {
+    public static void addMessage(String sourceKey, String name, String message, int color, boolean isMod) {
         if (messages.size() >= MAX_MESSAGES) {
             messages.remove(0);
         }
-        messages.add(new ChatMessage(name, message, color, isMod, System.currentTimeMillis()));
+        messages.add(new ChatMessage(sourceKey, name, message, color, isMod, System.currentTimeMillis()));
     }
 
     public static void tickCull() {
@@ -47,6 +47,6 @@ public class ClientChatState {
         return a;
     }
 
-    public record ChatMessage(String name, String message, int color, boolean isMod, long createdAtMs) {
+    public record ChatMessage(String sourceKey, String name, String message, int color, boolean isMod, long createdAtMs) {
     }
 }
