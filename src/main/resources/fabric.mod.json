@@ -3,9 +3,13 @@
   "id": "twistmycraft",
   "version": "${version}",
   "name": "TwistMyCraft",
-  "description": "",
-  "authors": [],
-  "contact": {},
+  "description": "A challenge mod with optional streamer integrations. It rolls random gameplay challenges on a timer, shows an in-game overlay, and can display Twitch and YouTube chat with optional viewer-triggered commands.",
+  "authors": ["Akis"],
+  "contact": {
+    "sources": "https://github.com/YeahAkis/TwistMyCraft",
+    "discord": "https://discord.gg/MgtYAgH7BD",
+    "donate": "https://paypal.me/yeahakis"
+  },
   "license": "MIT",
   "icon": "assets/twistmycraft/icon.png",
   "environment": "*",
@@ -27,5 +31,8 @@
     "fabricloader": ">=${loader_version}",
     "fabric": "*",
     "minecraft": "${minecraft_version}"
+  },
+  "suggests": {
+    "modmenu": "*"
   }
 }
